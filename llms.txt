@@ -3,7 +3,7 @@
 > Percetakan kartu e-money custom dengan print UV langsung di kartu (Tapcash, Brizzi, Emoney, Flazz), juga ID Card PVC, tumbler, sticker, spanduk, dan merchandise. Berlokasi di Tangerang, Banten. Melayani seluruh Indonesia. Pemesanan lewat WhatsApp.
 
 ## Toko dan kontak
-- [Website resmi](https://emoneycustom.biz.id/): katalog, harga mulai, video hasil cetak (RealPict), dan game voucher diskon
+- [Website resmi](https://emoneycustom.biz.id/): beranda toko: kategori produk, produk pilihan, harga mulai, dan video hasil cetak (RealPict)
 - WhatsApp: 081213322008 (https://wa.me/6281213322008)
 - [Shopee](https://shopee.co.id/frogress.shop)
 - [TikTok Shop](https://vt.tiktok.com/ZSs1arYQP/?page=Mall)
@@ -14,10 +14,20 @@
 - ID Card PVC (tanpa chip, bukan untuk pembayaran)
 - Tumbler dan botol custom, card holder, sticker, merchandise
 - Spanduk Flexi china 280gsm: mulai Rp25.000 per meter
+- Lanyard custom dan photocard (katalog sedang disiapkan, tanya harga lewat WhatsApp)
 - Jasa desain
+- [RealPict](https://emoneycustom.biz.id/realpict.html): video hasil cetak nyata
 
 ## Hal penting
 - Cetak print UV langsung di kartu, bukan stiker.
 - Finishing: doff, glossy, 3D doff, 3D glossy.
 - Kartu PVC tidak punya chip. Kartu e-money (Tapcash, Brizzi, Emoney, Flazz) ada chip dan bisa dipakai membayar.
 - Harga di website adalah harga mulai. Harga akhir dikonfirmasi admin lewat WhatsApp.
+
+## Halaman penting
+- [E-Money Custom](https://emoneycustom.biz.id/kategori/emoney-custom/): kartu Tapcash, Brizzi, Emoney, Flazz print UV, daftar harga
+- [ID Card PVC](https://emoneycustom.biz.id/kategori/id-card-pvc/), [Tumbler](https://emoneycustom.biz.id/kategori/tumbler-custom/), [Card Holder](https://emoneycustom.biz.id/kategori/card-holder/), [Sticker](https://emoneycustom.biz.id/kategori/sticker-custom/), [Spanduk](https://emoneycustom.biz.id/kategori/spanduk/), [Merchandise](https://emoneycustom.biz.id/kategori/merchandise-custom/), [Jasa Desain](https://emoneycustom.biz.id/kategori/jasa-desain/)
+- [Cara Pemesanan](https://emoneycustom.biz.id/cara-pemesanan/), [FAQ](https://emoneycustom.biz.id/faq/), [Tentang Kami](https://emoneycustom.biz.id/tentang-kami/), [Hubungi Kami](https://emoneycustom.biz.id/hubungi-kami/)
+- [Blog](https://emoneycustom.biz.id/blog/): panduan e-money custom, finishing, kartu PVC, menyiapkan desain
+- Setiap produk punya halaman sendiri di https://emoneycustom.biz.id/produk/nama-produk/ (42 produk)
+- Daftar lengkap: [sitemap.xml](https://emoneycustom.biz.id/sitemap.xml)
