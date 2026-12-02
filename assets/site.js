@@ -2,19 +2,12 @@
 (function () {
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
-  var order = ["light", "dark", "system"];
-  function cur() { try { return localStorage.getItem("ec_theme") || "light"; } catch (e) { return "light"; } }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function cur() { try { return localStorage.getItem("ec_theme") == "dark" ? "dark" : "light"; } catch (e) { return "light"; } }
   var tb = $("#th");
-  if (tb) {
-    var nm = { light: "Tema terang", dark: "Tema gelap", system: "Tema sistem" };
-    var show = function (m) { document.documentElement.setAttribute("data-theme", m); tb.title = nm[m]; tb.setAttribute("aria-label", nm[m] + ", klik untuk ganti"); tb.setAttribute("data-m", m); };
-    show(cur());
-    tb.addEventListener("click", function () {
-      var n = order[(order.indexOf(cur()) + 1) % 3];
-      try { localStorage.setItem("ec_theme", n); } catch (e) {}
-      show(n);
-    });
-  }
+  var show = function (m) { document.documentElement.setAttribute("data-theme", m); if (tb) { var t = m == "dark" ? "Tema gelap" : "Tema terang"; tb.title = t; tb.setAttribute("aria-label", t + ", klik untuk ganti"); } };
+  show(cur());
+  if (tb) tb.addEventListener("click", function () { var n = cur() == "dark" ? "light" : "dark"; try { localStorage.setItem("ec_theme", n); } catch (e) {} show(n); });
   /* carousel */
   var cr = $(".cr");
   if (cr) {
@@ -45,21 +38,46 @@
     tabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) apply(b.getAttribute("data-k")); });
     apply("all");
   }
-  /* pencarian di produk.html (?q=) */
+  /* pencarian di produk.html (?q=) : produk + video */
   var q = $("#cari");
   if (q) {
-    var h = $("#hasil"), it = $$(".grid .pc");
+    var h = $("#hasil"), it = $$(".grid .pc"), vs = $$("#vsec .rc"), vsec = $("#vsec");
     var f = function () {
-      var v = q.value.trim().toLowerCase(), c = 0;
+      var v = q.value.trim().toLowerCase(), c = 0, cv = 0;
       it.forEach(function (x) { var ok = !v || x.textContent.toLowerCase().indexOf(v) > -1; x.hidden = !ok; if (ok) c++; });
-      h.textContent = v ? (c ? c + " produk ditemukan" : "Tidak ada produk yang cocok. Coba kata lain atau tanya admin lewat WhatsApp.") : "";
+      vs.forEach(function (x) { var ok = v && x.textContent.toLowerCase().indexOf(v) > -1; x.hidden = !ok; if (ok) cv++; });
+      if (vsec) vsec.hidden = !cv;
+      h.textContent = v ? (c || cv ? c + " produk dan " + cv + " video ditemukan" : "Tidak ada yang cocok. Coba kata lain atau tanya admin lewat WhatsApp.") : "";
     };
     try { var m = /[?&]q=([^&]*)/.exec(location.search); if (m) q.value = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) {}
     q.addEventListener("input", f); f();
   }
+  /* saran pencarian di header */
+  var hf = $(".sf-form"), hi = hf && $("input", hf), sg = $("#sg");
+  if (hf && hi && sg && window.SIDX) {
+    var root = hf.getAttribute("data-root") || "", sel = -1;
+    var render = function () {
+      var v = hi.value.trim().toLowerCase(); sel = -1;
+      if (v.length < 2) { sg.hidden = true; return; }
+      var r = window.SIDX.filter(function (x) { return (x[1] + " " + (x[5] || "")).toLowerCase().indexOf(v) > -1; }), p = r.filter(function (x) { return x[0] == "p"; }).slice(0, 5), vd = r.filter(function (x) { return x[0] == "v"; }).slice(0, 3);
+      var all = p.concat(vd);
+      sg.innerHTML = all.length ? all.map(function (x) {
+        var img = x[3].indexOf("http") == 0 ? x[3] : root + x[3];
+        return '<a href="' + root + x[2] + '"><img src="' + esc(img) + '" alt="" width="38" height="38" loading="lazy"><span>' + esc(x[1]) + '</span><em class="' + x[0] + '">' + (x[0] == "p" ? (x[4] || "Produk") : "Video") + "</em></a>";
+      }).join("") : "<p>Tidak ada yang cocok. Tekan Enter untuk mencari di semua produk.</p>";
+      sg.hidden = false;
+    };
+    hi.addEventListener("input", render);
+    hi.addEventListener("keydown", function (e) {
+      var as = $$("a", sg); if (!as.length) return;
+      if (e.key == "ArrowDown" || e.key == "ArrowUp") { e.preventDefault(); sel = (sel + (e.key == "ArrowDown" ? 1 : -1) + as.length) % as.length; as.forEach(function (a, i) { a.classList.toggle("on", i == sel); }); }
+      else if (e.key == "Enter" && sel > -1) { e.preventDefault(); location.href = as[sel].href; }
+      else if (e.key == "Escape") sg.hidden = true;
+    });
+    document.addEventListener("click", function (e) { if (!hf.contains(e.target)) sg.hidden = true; });
+  }
   /* kerangka isi: data-isi.js */
   var X = window.ISI || {}, prev = /[?&]kerangka=1/.test(location.search);
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function fill(id, data, render, hint) {
     var el = document.getElementById(id); if (!el) return;
     var ok = data && (Array.isArray(data) ? data.length : true);
@@ -80,33 +98,84 @@
     if (s.length) { var d = document.createElement("span"); d.className = "mt"; d.textContent = s.join(" · "); c.querySelector(".tx").appendChild(d); }
   });
 
-  /* RealPict: viewer video layar penuh */
+  /* tombol WA melayang: notif bergantian + emoji */
+  var wfw = $("#wfw");
+  if (wfw) {
+    var WT = [["Konsultasi Desain", "saya mau konsultasi desain."], ["Buat desain preview", "saya mau buat desain preview."], ["Bisa kita cek dulu filenya..", ""], ["Cetak ID Card bisa di Emoney ka ?", ""], ["Bisa lewat Offline agar lebih Murah ?", ""], ["Kamu udah makan belum ? \ud83d\ude42", ""], ["Saya share di sosmed hasilnya, bisa dapat potongan ?", ""], ["Saya Jual lagi bisa dapat harga Reseller ?", ""]];
+    var STK = ["\ud83d\ude06", "\ud83e\udd70", "\ud83d\ude0e", "\ud83e\udd29", "\ud83d\ude1c", "\ud83e\udd17", "\ud83d\ude0d", "\ud83e\udd79", "\ud83d\ude3a", "\ud83d\udc38", "\ud83d\udc25", "\ud83d\udc3c", "\ud83e\udd8a", "\ud83d\udc30", "\ud83d\ude48", "\ud83e\uddf8", "\ud83d\udc7b", "\ud83e\udd2a"];
+    var wb = $("#wb"), pk = $("#pk"), bag = [], si = 0, WAN2 = "6281213322008";
+    var shuf = function (a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+    STK = shuf(STK);
+    var tick = function () {
+      if (document.hidden || document.body.classList.contains("feed")) return;
+      if (!bag.length) bag = shuf(WT.map(function (x, i) { return i; }));
+      var w = WT[bag.pop()];
+      wb.textContent = w[0]; wb.href = "https://wa.me/" + WAN2 + "?text=" + encodeURIComponent("Halo Frogress Shop, " + (w[1] || w[0]));
+      wb.classList.add("on"); setTimeout(function () { wb.classList.remove("on"); }, 4600);
+    };
+    var pop = function () {
+      if (document.hidden || document.body.classList.contains("feed") || pk.classList.contains("go")) return;
+      pk.textContent = STK[si++ % STK.length]; var up = Math.random() < .6;
+      pk.style.setProperty("--dx", "-40px"); pk.style.setProperty("--dy", (up ? -38 : 38) + "px"); pk.style.setProperty("--r", (Math.random() < .5 ? -14 : 14) + "deg");
+      pk.classList.add("go"); setTimeout(function () { pk.classList.remove("go"); }, 3600);
+    };
+    setTimeout(function () { tick(); setInterval(tick, 6000); }, 1500);
+    setTimeout(function () { pop(); setInterval(pop, 8500); }, 4000);
+  }
+  /* RealPict: feed video layar penuh, scroll ke bawah untuk video berikutnya */
   var rcs = $$(".rc[data-v]");
   if (rcs.length) {
-    var vo, cu = 0, WAN = "6281213322008";
-    var waS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>';
-    var close = function () { if (!vo) return; vo.remove(); vo = null; document.body.style.overflow = ""; document.removeEventListener("keydown", key); if (last) last.focus(); };
-    var last, key = function (e) { if (e.key == "Escape") close(); else if (e.key == "ArrowRight") open(cu + 1); else if (e.key == "ArrowLeft") open(cu - 1); };
+    var vo, cu = 0, mute = true, io, last, fbt, fbi = 0, WAN = "6281213322008";
+    var FBT = ["Suka dengan video ini chat ya", "Mau seperti ini hasilnya ? chat ya !", "Masih kurang puas ? chat saja.."], FBM = ["saya suka dengan video ini", "saya mau hasil seperti video ini", "saya masih belum puas dan mau tanya"];
+    var waS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.400z"/></svg>';
+    var cmd = function (f, fn, a) { try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: fn, args: a || [] }), "*"); } catch (e) {} };
+    var slides = function () { return $$(".vsl", vo); };
+    var load = function (s) {
+      var f = $("iframe", s); if (f) return f;
+      var id = s.getAttribute("data-id"); f = document.createElement("iframe");
+      f.src = "https://www.youtube.com/embed/" + id + "?autoplay=1&mute=" + (mute ? 1 : 0) + "&loop=1&playlist=" + id + "&controls=0&playsinline=1&rel=0&modestbranding=1&enablejsapi=1";
+      f.allow = "autoplay; encrypted-media; fullscreen"; f.title = s.getAttribute("data-t");
+      f.addEventListener("load", function () { f.classList.add("rd"); cmd(f, mute ? "mute" : "unMute"); cmd(f, "playVideo"); });
+      $(".vs", s).insertBefore(f, $(".fo", s)); return f;
+    };
+    var unload = function (s) { var f = $("iframe", s); if (f) f.remove(); s._p = false; };
+    var fb = function () {
+      var s = slides()[cu]; if (!s) return; var b = $(".vfb", vo), k = fbi++ % 3;
+      b.textContent = FBT[k]; b.href = "https://wa.me/" + WAN + "?text=" + encodeURIComponent("Halo Frogress Shop, " + FBM[k] + ": " + s.getAttribute("data-t"));
+      b.classList.add("on"); setTimeout(function () { b.classList.remove("on"); }, 4200);
+    };
+    var activate = function (n) {
+      cu = n; var ss = slides();
+      ss.forEach(function (s, i) { if (Math.abs(i - n) <= 0) load(s); else unload(s); });
+      var s = ss[n]; $(".wa", vo).href = "https://wa.me/" + WAN + "?text=" + encodeURIComponent("Halo Frogress Shop, saya suka video ini: " + s.getAttribute("data-t"));
+      $(".yt2", vo).href = "https://www.youtube.com/watch?v=" + s.getAttribute("data-id");
+      $(".vfb", vo).classList.remove("on"); clearInterval(fbt); setTimeout(fb, 1200); fbt = setInterval(fb, 6500);
+    };
+    var close = function () {
+      if (!vo) return; clearInterval(fbt); io.disconnect(); vo.remove(); vo = null; document.body.classList.remove("feed"); document.body.style.overflow = ""; document.removeEventListener("keydown", key);
+      if (last) last.focus(); if (/#v=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+    };
+    var go = function (d) { var ss = slides(), n = Math.max(0, Math.min(ss.length - 1, cu + d)); ss[n].scrollIntoView({ behavior: "smooth" }); };
+    var key = function (e) { if (e.key == "Escape") close(); else if (e.key == "ArrowDown" || e.key == "PageDown") { e.preventDefault(); go(1); } else if (e.key == "ArrowUp" || e.key == "PageUp") { e.preventDefault(); go(-1); } };
     var open = function (n) {
-      cu = (n + rcs.length) % rcs.length;
-      var a = rcs[cu], id = a.getAttribute("data-v"), t = a.getAttribute("data-t");
-      if (!vo) {
-        vo = document.createElement("div"); vo.className = "vo"; vo.setAttribute("role", "dialog"); vo.setAttribute("aria-modal", "true"); vo.setAttribute("aria-label", "Video RealPict");
-        vo.innerHTML = '<div class="vs"><iframe allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe></div><div class="vt"></div>' +
-          '<button class="vx" type="button" aria-label="Tutup">\u00d7</button><button class="vn p" type="button" aria-label="Sebelumnya">\u2039</button><button class="vn n" type="button" aria-label="Berikutnya">\u203a</button>' +
-          '<div class="vsd"><span><button type="button" class="sd" aria-label="Suara">Suara</button></span><span><a class="vb yt2" target="_blank" rel="noopener" aria-label="Buka di YouTube">YT</a>YouTube</span><span><a class="vb wa" target="_blank" rel="noopener" aria-label="Chat WhatsApp">' + waS + '</a>Chat</span></div><div class="vbb">Suka dengan video ini chat ya</div>';
-        document.body.appendChild(vo); document.body.style.overflow = "hidden"; document.addEventListener("keydown", key);
-        vo.querySelector(".vx").onclick = close; vo.querySelector(".p").onclick = function () { open(cu - 1); }; vo.querySelector(".n").onclick = function () { open(cu + 1); };
-        vo.querySelector(".sd").onclick = function () { var f = vo.querySelector("iframe"); try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: "unMute", args: [] }), "*"); f.contentWindow.postMessage(JSON.stringify({ event: "command", func: "setVolume", args: [100] }), "*"); } catch (e) {} this.textContent = "On"; };
-        vo.addEventListener("click", function (e) { if (e.target == vo) close(); });
-        vo.querySelector(".vx").focus();
-      }
-      vo.querySelector(".sd").textContent = "Suara";
-      vo.querySelector("iframe").src = "https://www.youtube.com/embed/" + id + "?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&loop=1&playlist=" + id;
-      vo.querySelector(".vt").textContent = t;
-      vo.querySelector(".yt2").href = "https://www.youtube.com/watch?v=" + id;
-      vo.querySelector(".wa").href = "https://wa.me/" + WAN + "?text=" + encodeURIComponent("Halo Frogress Shop, saya suka video ini: " + t);
+      if (vo) return;
+      vo = document.createElement("div"); vo.className = "vo"; vo.setAttribute("role", "dialog"); vo.setAttribute("aria-modal", "true"); vo.setAttribute("aria-label", "Video RealPict");
+      var h = '<div class="vf">';
+      rcs.forEach(function (a) { var id = a.getAttribute("data-v"), t = a.getAttribute("data-t"); h += '<div class="vsl" data-id="' + id + '" data-t="' + esc(t) + '"><div class="vs"><img class="pt" src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt=""><button class="fo" type="button" aria-label="Putar atau jeda"></button></div><div class="vt">' + esc(t) + "</div></div>"; });
+      h += '</div><button class="vx" type="button" aria-label="Tutup">\u00d7</button><div class="vnv"><button type="button" class="up" aria-label="Sebelumnya"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="dn" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
+        '<div class="vsd"><span><button type="button" class="sd" aria-label="Suara">Suara</button></span><span><a class="vb yt2" target="_blank" rel="noopener" aria-label="Buka di YouTube">YT</a>YouTube</span><span><a class="vb wa" target="_blank" rel="noopener" aria-label="Chat WhatsApp">' + waS + "</a>Chat</span></div><a class=\"vfb\" target=\"_blank\" rel=\"noopener\"></a>";
+      vo.innerHTML = h; document.body.appendChild(vo); document.body.classList.add("feed"); document.body.style.overflow = "hidden"; document.addEventListener("keydown", key);
+      $(".vx", vo).onclick = close; $(".up", vo).onclick = function () { go(-1); }; $(".dn", vo).onclick = function () { go(1); };
+      $(".sd", vo).onclick = function () { mute = !mute; this.textContent = mute ? "Suara" : "Bisu"; var f = $("iframe", slides()[cu]); if (f) cmd(f, mute ? "mute" : "unMute"); };
+      vo.addEventListener("click", function (e) {
+        if (e.target.classList.contains("fo")) { var s = e.target.closest(".vsl"), f = $("iframe", s); if (f) { s._p = !s._p; cmd(f, s._p ? "pauseVideo" : "playVideo"); } }
+      });
+      var ss = slides(); ss[n].scrollIntoView({ behavior: "instant" in window ? "instant" : "auto" }); $(".vf", vo).scrollTop = n * $(".vf", vo).clientHeight;
+      io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting && x.intersectionRatio > .6) activate(ss.indexOf(x.target)); }); }, { root: $(".vf", vo), threshold: [.6] });
+      ss.forEach(function (s) { io.observe(s); }); activate(n); $(".vx", vo).focus();
     };
     rcs.forEach(function (a, i) { a.addEventListener("click", function (e) { e.preventDefault(); last = a; open(i); }); });
+    var hm = /#v=([\w-]{11})/.exec(location.hash);
+    if (hm) { var ix = rcs.findIndex(function (a) { return a.getAttribute("data-v") == hm[1]; }); if (ix > -1) setTimeout(function () { open(ix); }, 200); }
   }
 })();

@@ -5,7 +5,7 @@
   function load() { try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} badge(); }
   function rp(n) { return "Rp" + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
-  function badge() { var n = load().reduce(function (s, i) { return s + i.q; }, 0); var b = $("#cn"); if (b) b.textContent = n ? n : ""; }
+  function badge() { var n = load().reduce(function (s, i) { return s + i.q; }, 0); document.querySelectorAll("[data-cn]").forEach(function (b) { b.textContent = n ? n : ""; }); }
   function wa(text) { return "https://wa.me/" + WA + "?text=" + encodeURIComponent(text); }
   function line(i) { return "- " + i.n + (i.o ? " (" + i.o + ")" : "") + " x" + i.q + (i.p ? " = " + rp(i.p * i.q) : " (harga: tanya admin)"); }
   badge();
