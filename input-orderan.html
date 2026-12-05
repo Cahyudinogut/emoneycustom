@@ -13,8 +13,13 @@ body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:20}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;text-decoration:none;color:inherit}
 .brand img{height:38px;max-width:150px;object-fit:contain}
+.bcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.msel{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.msel select{width:auto;font-weight:800;border-radius:99px;background:#e6efe9;border:0;padding:5px 12px;cursor:pointer}
+.kv{font-size:12.5px;font-weight:800;color:#33443b;margin:1px 0}
+.mod{font-size:12.5px;font-weight:800;color:var(--gd);margin:2px 0}
 #logoFb{display:none;align-items:center;gap:8px}
 .btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .b{border:0;background:var(--g);color:#1d3a2b;font-weight:700;padding:8px 14px;border-radius:10px}
@@ -50,7 +55,7 @@ img.th{cursor:zoom-in}
 .add{border:2px dashed #0002;background:transparent;border-radius:10px;padding:6px;color:var(--mut);font-weight:700}
 .ghostcard{position:fixed;z-index:99;pointer-events:none;width:250px;box-shadow:0 10px 26px #0004}
 /* sidebar */
-.side{width:440px;flex:none;position:sticky;top:70px;max-height:calc(100vh - 82px);background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 6px #0002}
+.side{width:440px;flex:none;position:sticky;top:104px;max-height:calc(100vh - 116px);background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 6px #0002}
 .tabs{display:flex;background:#e6efe9}
 .tab{flex:1;border:0;background:transparent;padding:10px;font-weight:800;color:var(--mut)}
 .tab.on{background:#fff;color:var(--ink);border-radius:14px 14px 0 0}
@@ -83,9 +88,10 @@ img.th{cursor:zoom-in}
 /* form */
 input,select,textarea{width:100%;padding:8px 10px;border:1px solid #cfdad3;border-radius:9px;background:#fff}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
-.modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:10px;z-index:100}
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:flex-start;justify-content:center;padding:10px;z-index:100}
+.modal.mid{align-items:center}
 .modal.open{display:flex}
-.box{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:100%;overflow:auto;padding:16px}
+.box{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto;padding:16px}
 .box label{display:block;font-weight:700;font-size:12px;margin:10px 0 3px}
 .box label i{color:#d55;font-style:normal}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -109,9 +115,12 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
 </head>
 <body>
 <header class="top">
- <div class="brand">
+ <div class="bcol">
+ <a class="brand" href="https://emoneycustom.biz.id/" title="Ke beranda emoneycustom.biz.id">
   <img src="logo.png" alt="Frogress Shop" onerror="this.style.display='none';logoFb.style.display='flex'">
   <div id="logoFb"><svg width="38" height="38" viewBox="0 0 40 40"><circle cx="11" cy="11" r="7" fill="#7cc99a"/><circle cx="29" cy="11" r="7" fill="#7cc99a"/><ellipse cx="20" cy="24" rx="16" ry="13" fill="#7cc99a"/><circle cx="11" cy="11" r="3.2" fill="#fff"/><circle cx="29" cy="11" r="3.2" fill="#fff"/><circle cx="11" cy="11.5" r="1.6" fill="#26332d"/><circle cx="29" cy="11.5" r="1.6" fill="#26332d"/><path d="M12 26q8 6 16 0" stroke="#26332d" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Frogress Shop</div>
+ </a>
+ <div class="msel"><select id="mSel" aria-label="Pilih bulan data orderan"></select><button class="b alt" id="bMonth" style="padding:4px 12px">+ Buat database bulan baru</button></div>
  </div>
  <div class="btns">
   <span class="chip" id="sync">Belum terhubung</span>
@@ -133,7 +142,7 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
 </div>
 
 <section class="rec">
- <div class="rh"><b>Rekap data (sama seperti sheet, hanya dibaca)</b>
+ <div class="rh"><b id="recT">Rekap data (sama seperti sheet, hanya dibaca)</b>
   <span><button class="b alt" id="zOut" style="padding:3px 12px">−</button> <button class="b alt" id="zIn" style="padding:3px 12px">+</button> <span class="n">zoom tabel</span></span></div>
  <div class="rw"><table id="rtbl"></table></div>
 </section>
@@ -145,7 +154,14 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
  <div class="foot"><span></span><span><button class="b alt" id="cCancel">Batal</button> <button class="b" id="cSave">Simpan &amp; sambungkan</button></span></div>
 </div></div>
 
-<div class="modal" id="lb"><div class="lbx"><img id="lbImg" alt="Desain"><div class="n" style="color:#fff;margin-top:6px">Ketuk di mana saja untuk menutup</div></div></div>
+<div class="modal" id="mNew"><div class="box">
+ <b>Buat database bulan baru</b>
+ <p class="n">Membuat sub sheet baru di spreadsheet dengan kolom, format, dan dropdown yang sama seperti bulan yang sedang dibuka. Datanya kosong.</p>
+ <div class="g2"><div><label>Bulan</label><select id="nmM"></select></div><div><label>Tahun</label><input type="number" id="nmY" min="2020" max="2100"></div></div>
+ <div class="foot"><span></span><span><button class="b alt" id="nmCancel">Batal</button> <button class="b" id="nmOk">Buat database</button></span></div>
+</div></div>
+
+<div class="modal mid" id="lb"><div class="lbx"><img id="lbImg" alt="Desain"><div class="n" style="color:#fff;margin-top:6px">Ketuk di mana saja untuk menutup</div></div></div>
 
 <div class="modal" id="mForm"><div class="box">
  <b id="mTitle">Order baru</b>
@@ -192,7 +208,7 @@ const rp=n=>(n<0?"-":"")+"Rp"+Math.abs(Number(n)||0).toLocaleString("id-ID");
 const nf=n=>Number(n||0).toLocaleString("id-ID");
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("Penyimpanan browser penuh")}};
-let cfg=ld("fp-cfg",{}),cards=ld("fp-cards",[]),pricesRaw=ld("fp-prices",[]),prices=[],Q=ld("fp-q",[]),flt="",bigCache={};
+let cfg=ld("fp-cfg",{}),month=ld("fp-month",""),months=ld("fp-months",[]),cards=ld("fp-cards:"+ld("fp-month",""),[]),pricesRaw=ld("fp-prices",[]),prices=[],Q=ld("fp-q",[]),flt="",bigCache={};
 /* Baris "PVC-3D-Image/Glossy" di sheet jadi dua pilihan finishing dengan harga yang sama */
 function expand(list){const o=[];list.forEach(p=>{
  if(/3d-?image\s*\/\s*glossy/i.test(p.kategori)){["PVC - Glossy","PVC - 3D Image"].forEach(k=>o.push({...p,kategori:k}))}
@@ -208,19 +224,24 @@ async function api(body){const r=await fetch(cfg.url,{method:"POST",headers:{"Co
 async function apiGet(a){const r=await fetch(cfg.url+"?action="+a+"&key="+encodeURIComponent(cfg.key));const j=await r.json();if(j.error)throw new Error(j.error);return j}
 async function flush(){while(Q.length){await api(Q[0]);Q.shift();sv("fp-q",Q)}}
 function push(op){
+ op={...op,sheet:op.sheet||month};
  const old=Q.find(o=>o.action==="upsert"&&op.action==="upsert"&&o.card.id===op.card.id);
  if(old&&old.card.big&&!op.card.big)op={...op,card:{...op.card,big:old.card.big}};
- Q=Q.filter(o=>!(o.action==="upsert"&&op.action==="upsert"&&o.card.id===op.card.id));Q.push(op);sv("fp-q",Q);sv("fp-cards",cards);sync(false)}
-let busy=false,again=false;
+ Q=Q.filter(o=>!(o.action==="upsert"&&op.action==="upsert"&&o.card.id===op.card.id));Q.push(op);sv("fp-q",Q);sv("fp-cards:"+month,cards);sync(false)}
+let busy=false,again=false,againFull=false;
 async function sync(full){
  if(!cfg.url){setSync("off");return}
- if(busy){again=true;return}busy=true;setSync("busy");
+ if(busy){again=true;againFull=againFull||full!==false;return}busy=true;setSync("busy");
  try{
   await flush();
-  if(full!==false){const[l,p]=await Promise.all([apiGet("list"),apiGet("prices")]);cards=l.cards;pricesRaw=p.prices;prices=expand(pricesRaw);sv("fp-cards",cards);sv("fp-prices",pricesRaw);render()}
+  if(full!==false){
+   const sh=await apiGet("sheets");months=sh.sheets;sv("fp-months",months);
+   if(!month||!months.includes(month)){month=sh.current;sv("fp-month",month)}
+   const[l,p]=await Promise.all([apiGet("list&sheet="+encodeURIComponent(month)),apiGet("prices")]);
+   cards=l.cards;pricesRaw=p.prices;prices=expand(pricesRaw);sv("fp-cards:"+month,cards);sv("fp-prices",pricesRaw);drawMonths();render()}
   setSync("ok");
  }catch(e){setSync("err",Q.length?`Gagal simpan (${Q.length} menunggu)`:"Gagal terhubung");toast("Sheet: "+e.message)}
- busy=false;if(again){again=false;sync(false)}
+ busy=false;if(again){again=false;const f=againFull;againFull=false;sync(f)}
 }
 
 /* ---- hitung (sama dengan rumus di sheet) ---- */
@@ -237,10 +258,10 @@ const stOf=c=>STATUS.some(s=>s[0]===c.status)?c.status:STATUS[0][0];
 const dmy=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.slice(8)+"/"+s.slice(5,7):s;
 const dmyFull=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.slice(8)+"/"+s.slice(5,7)+"/"+s.slice(0,4):(s||"");
 function cardHTML(c){
- const meta=[c.frog!==""&&c.frog!=null?"Frog ke-"+c.frog:"",(c.pcs||1)+" pcs",c.kartu,c.finishing].filter(Boolean).join(" · ");
+ const meta=[c.frog!==""&&c.frog!=null?"Frog ke-"+c.frog:"",(c.pcs||1)+" pcs",c.variasi].filter(Boolean).join(" · ");
  const tags=[c.platform,dmy(c.tgl),c.noPesanan?"#"+String(c.noPesanan).slice(-6):"",c.jual?"Jual "+rp(c.jual):""].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
  return `<div class="card" data-id="${c.id}" draggable="true">${c.thumb?`<img class="th" src="${c.thumb}" alt="Lihat desain" draggable="false">`:`<div class="th">Tanpa</div>`}
- <div class="ct"><h3>${esc(c.nama)}</h3><div class="meta">${esc(meta)}</div><p class="ds">${esc(c.desain)}</p><div class="tags">${tags}</div>
+ <div class="ct"><h3>${esc(c.nama)}</h3><div class="kv">${esc([c.kartu,c.finishing].filter(Boolean).join(" - "))}</div><div class="mod">Total Modal ${calc(c).total?rp(calc(c).total):"-"}</div><div class="meta">${esc(meta)}</div><p class="ds">${esc(c.desain)}</p><div class="tags">${tags}</div>
  <div class="act"><button data-a="prev" aria-label="Status sebelumnya">◀</button><button data-a="next" aria-label="Status berikutnya">▶</button><button data-a="edit">Ubah</button><button data-a="del" class="del">Hapus</button></div></div></div>`;
 }
 function drawBoard(){
@@ -269,7 +290,7 @@ function drawRekap(){
  <div class="tiles"><div class="tile">Jual Frog (omset)<b>${rp(all.jual)}</b></div><div class="tile">Total Modal<b>${rp(all.total)}</b></div><div class="tile">Total Pcs<b>${nf(all.pcs)}</b></div><div class="tile">UNTUNG<b class="${all.untung<0?"neg":""}">${rp(all.untung)}</b></div></div>
  <h4>Total per platform</h4>
  <table class="st">${THEAD("Platform")}<tbody>${platRows||'<tr><td colspan="5" class="n">Belum ada data</td></tr>'}</tbody></table>
- <p class="n" style="margin-top:10px">UNTUNG = Cair − Total Modal. Order yang belum cair dihitung minus sementara. Rekap ini selalu mencakup semua Frog.</p>`;
+ <p class="n" style="margin-top:10px">UNTUNG = Cair − Total Modal. Order yang belum cair dihitung minus sementara. Rekap ini mencakup semua Frog di bulan yang dipilih.</p>`;
 }
 /* ---- tabel rekap seperti sheet ---- */
 const COLS=["TGL","Frog ke -","Nama","no pesanan","pcs","Variasi","desain","Kartu","Finishing","label/catatan","Modal satuan","Platform","Status","Total Modal","Jual Frog","Neto","Cair","UNTUNG","ID"];
@@ -283,7 +304,7 @@ function drawTable(){
 let tz=12;
 function zoomT(d){tz=Math.min(22,Math.max(9,tz+d));$("rtbl").style.fontSize=tz+"px"}
 $("zIn").onclick=()=>zoomT(1);$("zOut").onclick=()=>zoomT(-1);
-function render(){drawBoard();drawRekap();drawTable()}
+function render(){drawBoard();drawRekap();drawTable();$("recT").textContent="Rekap data "+(month?mLabel(month):"")+" (sama seperti sheet, hanya dibaca)"}
 $("tabRekap").addEventListener("click",e=>{const tr=e.target.closest("tr[data-f]");if(tr)setFilter(tr.dataset.f===flt?"":tr.dataset.f)});
 $("tabRekap").addEventListener("change",e=>{if(e.target.id==="fFilter")setFilter(e.target.value)});
 $("fbar").addEventListener("click",e=>{if(e.target.id==="fClear")setFilter("")});
@@ -321,10 +342,10 @@ document.addEventListener("pointerup",e=>endT(e,true));document.addEventListener
 /* ---- preview thumbnail ---- */
 async function openLB(id){
  const c=cards.find(x=>x.id===id);if(!c||!c.thumb)return;
- $("lbImg").src=bigCache[id]||c.thumb;$("lb").classList.add("open");
+ $("lbImg").src=bigCache[id]||c.thumb;openM($("lb"));
  if(!bigCache[id]&&cfg.url){try{const j=await apiGet("image&id="+encodeURIComponent(id));if(j.image){bigCache[id]=j.image;if($("lb").classList.contains("open"))$("lbImg").src=j.image}}catch(e){}}
 }
-$("lb").addEventListener("click",()=>$("lb").classList.remove("open"));
+$("lb").addEventListener("click",()=>closeM());
 
 /* ---- form ---- */
 const norm=v=>String(v).replace(/\s+[12]s$/i,"");
@@ -350,7 +371,7 @@ function openForm(id,st){
  editId=id;const c=id&&cards.find(x=>x.id===id);
  $("mTitle").textContent=c?"Ubah order":"Order baru";$("mDel").style.display=c?"":"none";
  const last=cards.reduce((m,x)=>Math.max(m,+x.frog||0),0);
- $("fTgl").value=c?c.tgl:new Date().toLocaleDateString("sv-SE");$("fFrog").value=c?c.frog:(flt!==""&&flt!=="0"?flt:(last||""));
+ $("fTgl").value=c?c.tgl:defaultDate();$("fFrog").value=c?c.frog:(flt!==""&&flt!=="0"?flt:(last||""));
  $("fStatus").value=c?stOf(c):st||STATUS[0][0];$("fNama").value=c?c.nama:"";$("fDesain").value=c?c.desain:"";
  fill($("fKartu"),uniq(prices.map(p=>norm(p.variasi))),c?c.kartu:"","Pilih kartu");
  if(c)fill($("fFin"),uniq(prices.filter(p=>kk(norm(p.variasi))===kk(c.kartu)).map(p=>p.kategori)),c.finishing,"Pilih finishing");else{$("fFin").innerHTML="";refreshFin()}
@@ -358,7 +379,7 @@ function openForm(id,st){
  $("fModal").value=c?c.modal:"";$("fJual").value=c?c.jual:"";$("fCair").value=c?c.cair:"";$("fCat").value=c?c.catatan:"";
  setThumb(c?c.thumb:"","");bigNew=false;touched={};
  if(c){const p=find(c.kartu,c.finishing),n=+c.pcs||1;touched.modal=c.modal!==""&&(!p||+c.modal!==p.hpp);touched.jual=c.jual!==""&&(!p||+c.jual!==p.jual*n)}
- drawPlat();auto();$("mForm").classList.add("open");setTimeout(()=>$("fNama").focus(),50);
+ drawPlat();auto();openM($("mForm"));$("mForm").querySelector(".box").scrollTop=0;
 }
 $("fKartu").onchange=()=>{touched={};refreshFin();auto()};
 $("fFin").onchange=()=>{touched={};auto()};
@@ -366,7 +387,7 @@ $("fPcs").oninput=()=>{touched.jual=false;auto()};
 $("fModal").oninput=()=>{touched.modal=true;auto()};
 $("fJual").oninput=()=>{touched.jual=true;auto()};
 $("fCair").oninput=auto;
-const closeForm=()=>$("mForm").classList.remove("open");
+const closeForm=()=>closeM();
 $("mCancel").onclick=closeForm;$("mForm").addEventListener("click",e=>{if(e.target.id==="mForm")closeForm()});
 $("bNew").onclick=()=>openForm();
 $("mSave").onclick=()=>{
@@ -400,12 +421,49 @@ function drawPrices(){
 $("pSearch").oninput=drawPrices;
 
 /* ---- pengaturan & muat ulang ---- */
-$("bCfg").onclick=()=>{$("cUrl").value=cfg.url||"";$("cKey").value=cfg.key||"";$("mCfg").classList.add("open")};
-$("cCancel").onclick=()=>$("mCfg").classList.remove("open");
-$("cSave").onclick=()=>{const u=$("cUrl").value.trim();if(!/^https:\/\/script\.google\.com\//.test(u)){toast("URL harus dari script.google.com");return}cfg={url:u,key:$("cKey").value};sv("fp-cfg",cfg);$("mCfg").classList.remove("open");sync()};
+$("bCfg").onclick=()=>{$("cUrl").value=cfg.url||"";$("cKey").value=cfg.key||"";openM($("mCfg"))};
+$("cCancel").onclick=()=>closeM();
+$("cSave").onclick=()=>{const u=$("cUrl").value.trim();if(!/^https:\/\/script\.google\.com\//.test(u)){toast("URL harus dari script.google.com");return}cfg={url:u,key:$("cKey").value};sv("fp-cfg",cfg);closeM();sync()};
 $("bReload").onclick=()=>sync();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cfg.url&&!T)sync()});
 setInterval(()=>{if(cfg.url&&!document.hidden&&!T&&!document.querySelector(".modal.open"))sync()},90000);
+/* ---- tombol Kembali di HP menutup popup, bukan keluar halaman ---- */
+let hOpen=false;
+function openM(el){el.classList.add("open");if(!hOpen){history.pushState({fp:1},"");hOpen=true}}
+function closeM(){if(hOpen)history.back();else document.querySelectorAll(".modal.open").forEach(m=>m.classList.remove("open"))}
+window.addEventListener("popstate",()=>{hOpen=false;document.querySelectorAll(".modal.open").forEach(m=>m.classList.remove("open"))});
+
+/* ---- database per bulan (sub sheet "MM YYYY") ---- */
+const MN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const mLabel=t=>{const p=String(t).split(" ");return MN[+p[0]-1]?MN[+p[0]-1]+" "+String(p[1]).slice(2):t};
+const mKey=t=>{const p=String(t).split(" ");return +p[1]*100+ +p[0]};
+const sortedM=()=>months.slice().sort((a,b)=>mKey(b)-mKey(a));
+function drawMonths(){
+ const l=sortedM();
+ $("mSel").innerHTML=l.length?l.map(t=>`<option value="${t}"${t===month?" selected":""}>${mLabel(t)}</option>`).join(""):`<option>${cfg.url?"Memuat...":"Belum terhubung"}</option>`;
+}
+function pickMonth(t){month=t;sv("fp-month",month);cards=ld("fp-cards:"+month,[]);flt="";drawMonths();render();sync(true)}
+$("mSel").onchange=e=>{if(months.includes(e.target.value))pickMonth(e.target.value)};
+function defaultDate(){const t=new Date().toLocaleDateString("sv-SE");if(!month)return t;const p=month.split(" "),ym=p[1]+"-"+p[0];return t.slice(0,7)===ym?t:ym+"-01"}
+$("bMonth").onclick=()=>{
+ if(!cfg.url){toast("Sambungkan ke sheet dulu (tombol ⚙)");return}
+ const top=sortedM()[0]||"",p=top.split(" ");let m=+p[0]||new Date().getMonth()+1,y=+p[1]||new Date().getFullYear();
+ if(top){m++;if(m>12){m=1;y++}}
+ $("nmM").innerHTML=MN.map((n,i)=>`<option value="${i+1}"${i+1===m?" selected":""}>${n}</option>`).join("");$("nmY").value=y;openM($("mNew"));
+};
+$("nmCancel").onclick=()=>closeM();
+$("nmOk").onclick=async()=>{
+ const y=$("nmY").value;if(!/^\d{4}$/.test(y)){toast("Tahun tidak valid");return}
+ const t=String($("nmM").value).padStart(2,"0")+" "+y;
+ closeM();
+ if(months.includes(t)){pickMonth(t);return}
+ if(busy){toast("Sedang sinkron, coba lagi sebentar");return}
+ busy=true;setSync("busy","Membuat sheet "+mLabel(t)+"...");
+ try{const r=await api({action:"createMonth",month:t,from:month});months=r.sheets;sv("fp-months",months);month=t;sv("fp-month",month);cards=[];sv("fp-cards:"+month,cards);flt="";drawMonths();render();setSync("ok");toast("Database "+mLabel(t)+" dibuat")}
+ catch(e){setSync("err","Gagal membuat sheet");toast("Sheet: "+e.message)}
+ busy=false;
+};
+drawMonths();
 render();
 if(cfg.url)sync();else{setSync("off");setTimeout(()=>$("bCfg").click(),400)}
 </script>
