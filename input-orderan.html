@@ -108,6 +108,7 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
   <div><label>Status <i>*</i></label><select id="fStatus"></select></div>
  </div>
  <label>Nama <i>*</i></label><input id="fNama" maxlength="100">
+ <label>No pesanan</label><input id="fNo" placeholder="Nomor pesanan dari marketplace">
  <label>Desain <i>*</i></label><textarea id="fDesain" rows="3" placeholder="Deskripsi desain, nama custom, dll"></textarea>
  <div class="g2">
   <div><label>Kartu <i>*</i></label><select id="fKartu"></select></div>
@@ -124,7 +125,7 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
  <div class="sum" id="sum"></div>
  <details><summary>Data tambahan (opsional)</summary>
   <div class="g2">
-   <div><label>No pesanan</label><input id="fNo"></div>
+   
    <div><label>Platform</label><input id="fPlat" list="plats"><datalist id="plats"><option>Tiktok</option><option>Shopee</option><option>Offline</option><option>WA</option></datalist></div>
    
    <div><label>Variasi</label><input id="fVar"></div>
@@ -146,7 +147,13 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const rp=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("Penyimpanan browser penuh")}};
-let cfg=ld("fp-cfg",{}),cards=ld("fp-cards",[]),prices=ld("fp-prices",[]),Q=ld("fp-q",[]);
+let cfg=ld("fp-cfg",{}),cards=ld("fp-cards",[]),pricesRaw=ld("fp-prices",[]),prices=[],Q=ld("fp-q",[]);
+/* Baris "PVC-3D-Image/Glossy" di sheet jadi dua pilihan finishing dengan harga yang sama */
+function expand(list){const o=[];list.forEach(p=>{
+ if(/3d-?image\s*\/\s*glossy/i.test(p.kategori)){["PVC - Glossy","PVC - 3D Image"].forEach(k=>o.push({...p,kategori:k}))}
+ else if(/^pvc\s*doff$/i.test(p.kategori))o.push({...p,kategori:"PVC - Doff"});
+ else o.push(p)});return o}
+prices=expand(pricesRaw);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
 function setSync(s,m){const e=$("sync");e.className="chip "+(s==="ok"?"ok":s==="err"?"err":s==="busy"?"busy":"");e.textContent=m||({ok:"Tersinkron ke sheet",busy:"Menyinkronkan...",off:"Belum terhubung"}[s])}
@@ -162,7 +169,7 @@ async function sync(full){
  if(busy){again=true;return}busy=true;setSync("busy");
  try{
   await flush();
-  if(full!==false){const[l,p]=await Promise.all([apiGet("list"),apiGet("prices")]);cards=l.cards;prices=p.prices;sv("fp-cards",cards);sv("fp-prices",prices);render()}
+  if(full!==false){const[l,p]=await Promise.all([apiGet("list"),apiGet("prices")]);cards=l.cards;pricesRaw=p.prices;prices=expand(pricesRaw);sv("fp-cards",cards);sv("fp-prices",pricesRaw);render()}
   setSync("ok");
  }catch(e){setSync("err",Q.length?`Gagal simpan (${Q.length} menunggu)`:"Gagal terhubung");toast("Sheet: "+e.message)}
  busy=false;if(again){again=false;sync(false)}
@@ -216,7 +223,7 @@ document.addEventListener("pointerup",e=>endT(e,true));document.addEventListener
 /* ---- form ---- */
 const norm=v=>String(v).replace(/\s+[12]s$/i,"");
 const kk=s=>String(s).toLowerCase().replace(/\s+/g," ").trim();
-const find=(k,f)=>prices.find(p=>kk(p.kategori)===kk(f)&&kk(norm(p.variasi))===kk(k));
+const find=(k,f)=>prices.find(p=>kk(p.kategori)===kk(f).replace(/^pvc doff$/,"pvc - doff")&&kk(norm(p.variasi))===kk(k));
 const uniq=a=>[...new Set(a)];
 function fill(sel,list,cur,ph){const l=list.slice();if(cur&&!l.includes(cur))l.push(cur);sel.innerHTML=`<option value="">${ph}</option>`+l.map(o=>`<option${o===cur?" selected":""}>${esc(o)}</option>`).join("")}
 function refreshFin(){const k=$("fKartu").value,l=k?uniq(prices.filter(p=>norm(p.variasi)===k).map(p=>p.kategori)):uniq(prices.map(p=>p.kategori));const cur=$("fFin").value;fill($("fFin"),l,l.includes(cur)?cur:"","Pilih finishing")}
@@ -270,7 +277,7 @@ document.addEventListener("paste",e=>{if(!$("mForm").classList.contains("open"))
 /* ---- sidebar harga ---- */
 function drawPrices(){
  const q=$("pSearch").value.toLowerCase();let h="",k="";
- prices.filter(p=>(p.kategori+" "+p.variasi).toLowerCase().includes(q)).forEach(p=>{if(p.kategori!==k){k=p.kategori;h+=`<div class="pk">${esc(k)}</div>`}h+=`<div class="pr"><span>${esc(p.variasi)}</span><b>${rp(p.jual)}</b></div>`});
+ pricesRaw.filter(p=>(p.kategori+" "+p.variasi).toLowerCase().includes(q)).forEach(p=>{if(p.kategori!==k){k=p.kategori;h+=`<div class="pk">${esc(k)}</div>`}h+=`<div class="pr"><span>${esc(p.variasi)}<br><small class="n">Modal ${rp(p.hpp)}</small></span><b>${rp(p.jual)}</b></div>`});
  $("pList").innerHTML=h||'<p class="n">Belum ada data harga. Sambungkan ke sheet dulu.</p>';
 }
 $("bPrice").onclick=()=>{const s=$("side"),o=s.classList.toggle("open");$("bPrice").classList.toggle("on",o);if(o){drawPrices();if(innerWidth<=900)setTimeout(()=>s.scrollIntoView({behavior:"smooth"}),50)}};
