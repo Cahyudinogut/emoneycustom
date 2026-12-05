@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Papan Kerja Frogress Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#7cc99a;--gd:#3f9c68;--bg:#f2f6f4;--ink:#26332d;--mut:#6b7a72;--ln:#dfe7e2}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px}
+.brand img{height:38px;max-width:150px;object-fit:contain}
+#logoFb{display:none;align-items:center;gap:8px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.b{border:0;background:var(--g);color:#1d3a2b;font-weight:700;padding:8px 14px;border-radius:10px}
+.b:hover{background:#6dbd8c}
+.b.alt{background:#e6efe9}
+.b.on{outline:2px solid var(--gd)}
+.chip{font-size:12px;padding:4px 10px;border-radius:99px;background:#e6efe9;color:var(--mut)}
+.chip.ok{background:#d9f1e0;color:#2c6b46}.chip.err{background:#fbe0e0;color:#a33}.chip.busy{background:#fdf2d3;color:#8a6a10}
+.app{display:flex;gap:12px;padding:12px;align-items:flex-start;max-width:1800px;margin:0 auto}
+.main{flex:1;min-width:0}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.col{border-radius:14px;padding:8px;min-height:110px;display:flex;flex-direction:column;gap:8px}
+.col.over{outline:3px dashed var(--gd);outline-offset:-3px}
+.ch{display:flex;align-items:center;gap:8px;padding:2px 2px 0}
+.pill{font-weight:800;font-size:13px;padding:3px 12px;border-radius:99px}
+.n{font-size:12px;color:var(--mut)}
+.cards{display:flex;flex-direction:column;gap:8px;flex:1}
+.card{background:#fff;border-radius:12px;padding:9px;display:flex;gap:10px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y;box-shadow:0 1px 3px #0001}
+.card.drag{opacity:.35}
+.th{width:60px;height:60px;border-radius:8px;flex:none;background:#e9eeeb;object-fit:cover;display:grid;place-items:center;font-size:10px;color:#9aa9a1}
+.ct{flex:1;min-width:0}
+.ct h3{margin:0;font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.meta{font-size:12px;color:var(--mut);margin:1px 0 3px}
+.ds{margin:0;font-size:13px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tag{font-size:11px;background:#eef3f0;border-radius:6px;padding:1px 7px;color:#4c5c53}
+.act{display:flex;gap:4px;margin-top:6px}
+.act button{border:0;background:#eef3f0;border-radius:6px;padding:2px 9px;font-size:12px}
+.act button:hover{background:var(--g)}
+.add{border:2px dashed #0002;background:transparent;border-radius:10px;padding:6px;color:var(--mut);font-weight:700}
+.ghostcard{position:fixed;z-index:99;pointer-events:none;width:250px;box-shadow:0 10px 26px #0004}
+.side{display:none;width:430px;flex:none;position:sticky;top:70px;max-height:calc(100vh - 82px);background:#fff;border-radius:14px;overflow:hidden;flex-direction:column;box-shadow:0 1px 6px #0002}
+.side.open{display:flex}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#e6efe9;font-weight:800}
+.sb{overflow:auto;padding:10px 12px}
+.pr{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.pr b{white-space:nowrap}
+.pk{font-weight:800;margin:12px 0 2px;font-size:13px;color:var(--gd)}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #cfdad3;border-radius:9px;background:#fff}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:10px;z-index:100}
+.modal.open{display:flex}
+.box{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:100%;overflow:auto;padding:16px}
+.box label{display:block;font-weight:700;font-size:12px;margin:10px 0 3px}
+.box label i{color:#d55;font-style:normal}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.prev{display:flex;gap:10px;align-items:center}
+.prev .th{width:70px;height:70px}
+.sum{background:#eef6f1;border-radius:10px;padding:8px 10px;margin-top:12px;font-size:13px;line-height:1.6}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700;color:var(--gd)}
+.foot{display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#26332d;color:#fff;padding:8px 14px;border-radius:10px;display:none;z-index:200;max-width:90vw}
+@media(max-width:900px){.app{flex-direction:column;padding:8px}.main,.side{width:100%}.side{position:static;max-height:none}.board{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand">
+  <img src="logo.png" alt="Frogress Shop" onerror="this.style.display='none';logoFb.style.display='flex'">
+  <div id="logoFb"><svg width="38" height="38" viewBox="0 0 40 40"><circle cx="11" cy="11" r="7" fill="#7cc99a"/><circle cx="29" cy="11" r="7" fill="#7cc99a"/><ellipse cx="20" cy="24" rx="16" ry="13" fill="#7cc99a"/><circle cx="11" cy="11" r="3.2" fill="#fff"/><circle cx="29" cy="11" r="3.2" fill="#fff"/><circle cx="11" cy="11.5" r="1.6" fill="#26332d"/><circle cx="29" cy="11.5" r="1.6" fill="#26332d"/><path d="M12 26q8 6 16 0" stroke="#26332d" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Frogress Shop</div>
+ </div>
+ <div class="btns">
+  <span class="chip" id="sync">Belum terhubung</span>
+  <button class="b" id="bNew">+ Input Data</button>
+  <button class="b alt" id="bPrice">Lihat harga</button>
+  <a class="b alt" id="bSheet" style="text-decoration:none" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1pTsFd1q77DC6EhHKjsg9D2sA0cP8LOXxa6vHNQaYoEo/edit">Buka Sheet</a>
+  <button class="b alt" id="bReload" title="Muat ulang dari sheet">⟳</button>
+  <button class="b alt" id="bCfg" title="Pengaturan">⚙</button>
+ </div>
+</header>
+<div class="app">
+ <div class="main"><div class="board" id="board"></div></div>
+ <aside class="side" id="side"><div class="sh"><span>Harga produk (HARGA JUAL)</span><button class="b" id="sClose">Tutup</button></div><div class="sb"><input id="pSearch" placeholder="Cari produk..." style="margin-bottom:6px"><div id="pList"></div></div></aside>
+</div>
+
+<div class="modal" id="mCfg"><div class="box">
+ <b>Pengaturan koneksi Sheet</b>
+ <label>URL Web App (Apps Script)</label><input id="cUrl" placeholder="https://script.google.com/macros/s/.../exec">
+ <label>Kata rahasia (sama dengan SECRET di script)</label><input id="cKey" type="password">
+ <div class="foot"><span></span><span><button class="b alt" id="cCancel">Batal</button> <button class="b" id="cSave">Simpan &amp; sambungkan</button></span></div>
+</div></div>
+
+<div class="modal" id="mForm"><div class="box">
+ <b id="mTitle">Order baru</b>
+ <div class="g3">
+  <div><label>TGL <i>*</i></label><input type="date" id="fTgl"></div>
+  <div><label>Frog ke - <i>*</i></label><input type="number" id="fFrog" min="1" inputmode="numeric"></div>
+  <div><label>Status <i>*</i></label><select id="fStatus"></select></div>
+ </div>
+ <label>Nama <i>*</i></label><input id="fNama" maxlength="100">
+ <label>Desain <i>*</i></label><textarea id="fDesain" rows="3" placeholder="Deskripsi desain, nama custom, dll"></textarea>
+ <div class="g2">
+  <div><label>Kartu <i>*</i></label><select id="fKartu"></select></div>
+  <div><label>Finishing <i>*</i></label><select id="fFin"></select></div>
+ </div>
+ <label>Thumbnail desain (Ctrl+V untuk tempel gambar)</label>
+ <div class="prev"><div class="th" id="fTh">Tanpa</div><div style="flex:1"><input type="file" id="fFile" accept="image/*"><button class="b alt" id="fClr" style="margin-top:6px;padding:4px 10px">Hapus gambar</button></div></div>
+ <div class="sum" id="sum"></div>
+ <details><summary>Data tambahan (opsional)</summary>
+  <div class="g2">
+   <div><label>No pesanan</label><input id="fNo"></div>
+   <div><label>Platform</label><input id="fPlat" list="plats"><datalist id="plats"><option>Tiktok</option><option>Shopee</option><option>Offline</option><option>WA</option></datalist></div>
+   <div><label>Pcs</label><input type="number" id="fPcs" min="1" value="1" inputmode="numeric"></div>
+   <div><label>Variasi</label><input id="fVar"></div>
+   <div><label>Modal satuan</label><input type="number" id="fModal" inputmode="numeric"></div>
+   <div><label>Jual Frog (total)</label><input type="number" id="fJual" inputmode="numeric"></div>
+   <div><label>Neto</label><input type="number" id="fNeto" inputmode="numeric"></div>
+   <div><label>Cair</label><input type="number" id="fCair" inputmode="numeric"></div>
+  </div>
+  <label>Label / catatan</label><textarea id="fCat" rows="2"></textarea>
+ </details>
+ <div class="foot"><button class="b alt" id="mDel" style="color:#b33">Hapus</button><span><button class="b alt" id="mCancel">Batal</button> <button class="b" id="mSave">Simpan</button></span></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STATUS=[["Belum Preview","#e7e9ee","#ccd1da"],["Previewed","#e0ecfc","#bcd5f6"],["ACC","#ebe3fb","#d3c6f2"],["Cancel sistem","#fce4e4","#f6bcbc"],["Printed","#dff3e6","#b7e4c7"],["Delivery","#fdf3d6","#f6df9b"],["Retur","#fde8da","#f8c8a9"],["Retur diambil","#dcf2f2","#b0e1e1"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("Penyimpanan browser penuh")}};
+let cfg=ld("fp-cfg",{}),cards=ld("fp-cards",[]),prices=ld("fp-prices",[]),Q=ld("fp-q",[]);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
+function setSync(s,m){const e=$("sync");e.className="chip "+(s==="ok"?"ok":s==="err"?"err":s==="busy"?"busy":"");e.textContent=m||({ok:"Tersinkron ke sheet",busy:"Menyinkronkan...",off:"Belum terhubung"}[s])}
+
+/* ---- API ---- */
+async function api(body){const r=await fetch(cfg.url,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({...body,key:cfg.key})});const j=await r.json();if(j.error)throw new Error(j.error);return j}
+async function apiGet(a){const r=await fetch(cfg.url+"?action="+a+"&key="+encodeURIComponent(cfg.key));const j=await r.json();if(j.error)throw new Error(j.error);return j}
+async function flush(){while(Q.length){await api(Q[0]);Q.shift();sv("fp-q",Q)}}
+function push(op){Q=Q.filter(o=>!(o.action==="upsert"&&op.action==="upsert"&&o.card.id===op.card.id));Q.push(op);sv("fp-q",Q);sv("fp-cards",cards);sync(false)}
+let busy=false;
+async function sync(full){
+ if(!cfg.url){setSync("off");return}
+ if(busy)return;busy=true;setSync("busy");
+ try{
+  await flush();
+  if(full!==false){const[l,p]=await Promise.all([apiGet("list"),apiGet("prices")]);cards=l.cards;prices=p.prices;sv("fp-cards",cards);sv("fp-prices",prices);render()}
+  setSync("ok");
+ }catch(e){setSync("err",Q.length?`Gagal simpan (${Q.length} menunggu)`:"Gagal terhubung");toast("Sheet: "+e.message)}
+ busy=false;
+}
+
+/* ---- papan ---- */
+const stOf=c=>STATUS.some(s=>s[0]===c.status)?c.status:STATUS[0][0];
+const dmy=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.slice(8)+"/"+s.slice(5,7):s;
+function cardHTML(c){
+ const meta=[c.frog!==""&&c.frog!=null?"Frog ke-"+c.frog:"",(c.pcs||1)+" pcs",c.kartu,c.finishing].filter(Boolean).join(" · ");
+ const tags=[c.platform,dmy(c.tgl),c.noPesanan?"#"+String(c.noPesanan).slice(-6):"",c.jual?"Jual "+rp(c.jual):""].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+ return `<div class="card" data-id="${c.id}" draggable="true">${c.thumb?`<img class="th" src="${c.thumb}" alt="" draggable="false">`:`<div class="th">Tanpa</div>`}
+ <div class="ct"><h3>${esc(c.nama)}</h3><div class="meta">${esc(meta)}</div><p class="ds">${esc(c.desain)}</p><div class="tags">${tags}</div>
+ <div class="act"><button data-a="prev" aria-label="Status sebelumnya">◀</button><button data-a="next" aria-label="Status berikutnya">▶</button><button data-a="edit">Ubah</button></div></div></div>`;
+}
+function render(){
+ $("board").innerHTML=STATUS.map(([st,bg,pill])=>{
+  const cs=cards.filter(c=>stOf(c)===st);
+  return `<section class="col" data-st="${st}" style="background:${bg}"><div class="ch"><span class="pill" style="background:${pill}">${st}</span><span class="n">${cs.length}</span></div>
+  <div class="cards">${cs.map(cardHTML).join("")}</div><button class="add" data-a="add">+ Order baru</button></section>`}).join("");
+}
+function moveTo(id,st){const c=cards.find(x=>x.id===id);if(!c||stOf(c)===st)return;c.status=st;render();push({action:"upsert",card:c})}
+$("board").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const card=b.closest(".card"),col=b.closest(".col");
+ if(b.dataset.a==="add")openForm(null,col.dataset.st);
+ if(b.dataset.a==="edit")openForm(card.dataset.id);
+ if(b.dataset.a==="prev"||b.dataset.a==="next"){const c=cards.find(x=>x.id===card.dataset.id),i=STATUS.findIndex(s=>s[0]===stOf(c))+(b.dataset.a==="next"?1:-1);if(STATUS[i])moveTo(c.id,STATUS[i][0])}
+});
+let dragId=null;
+$("board").addEventListener("dragstart",e=>{const c=e.target.closest(".card");if(!c)return;dragId=c.dataset.id;c.classList.add("drag");e.dataTransfer.setData("text/plain",dragId)});
+$("board").addEventListener("dragend",()=>{dragId=null;document.querySelectorAll(".over,.drag").forEach(x=>x.classList.remove("over","drag"))});
+$("board").addEventListener("dragover",e=>{const c=e.target.closest(".col");if(c&&dragId){e.preventDefault();document.querySelectorAll(".over").forEach(x=>x!==c&&x.classList.remove("over"));c.classList.add("over")}});
+$("board").addEventListener("drop",e=>{const c=e.target.closest(".col");if(c&&dragId){e.preventDefault();moveTo(dragId,c.dataset.st)}});
+let T=null;
+$("board").addEventListener("pointerdown",e=>{
+ if(e.pointerType==="mouse")return;const card=e.target.closest(".card");if(!card||e.target.closest("button"))return;
+ T={card,x:e.clientX,y:e.clientY,on:false};
+ T.tm=setTimeout(()=>{T.on=true;card.classList.add("drag");const g=card.cloneNode(true);g.className="card ghostcard";g.style.left=T.x-125+"px";g.style.top=T.y-30+"px";document.body.appendChild(g);T.g=g;navigator.vibrate&&navigator.vibrate(15)},350)});
+document.addEventListener("pointermove",e=>{
+ if(!T)return;
+ if(!T.on){if(Math.hypot(e.clientX-T.x,e.clientY-T.y)>10){clearTimeout(T.tm);T=null}return}
+ T.g.style.left=e.clientX-125+"px";T.g.style.top=e.clientY-30+"px";
+ const col=document.elementFromPoint(e.clientX,e.clientY)?.closest(".col");
+ document.querySelectorAll(".over").forEach(x=>x!==col&&x.classList.remove("over"));col&&col.classList.add("over");
+ if(innerHeight-e.clientY<70)scrollBy(0,12);else if(e.clientY<110)scrollBy(0,-12)});
+document.addEventListener("touchmove",e=>{if(T&&T.on)e.preventDefault()},{passive:false});
+function endT(e,ok){if(!T)return;clearTimeout(T.tm);if(T.on){T.g.remove();const col=ok&&document.elementFromPoint(e.clientX,e.clientY)?.closest(".col");document.querySelectorAll(".over,.drag").forEach(x=>x.classList.remove("over","drag"));if(col)moveTo(T.card.dataset.id,col.dataset.st)}T=null}
+document.addEventListener("pointerup",e=>endT(e,true));document.addEventListener("pointercancel",e=>endT(e,false));
+
+/* ---- form ---- */
+const norm=v=>String(v).replace(/\s+[12]s$/i,"");
+const find=(k,f)=>prices.find(p=>p.kategori===f&&norm(p.variasi)===k);
+const uniq=a=>[...new Set(a)];
+function fill(sel,list,cur,ph){const l=list.slice();if(cur&&!l.includes(cur))l.push(cur);sel.innerHTML=`<option value="">${ph}</option>`+l.map(o=>`<option${o===cur?" selected":""}>${esc(o)}</option>`).join("")}
+function refreshFin(){const k=$("fKartu").value,l=k?uniq(prices.filter(p=>norm(p.variasi)===k).map(p=>p.kategori)):uniq(prices.map(p=>p.kategori));const cur=$("fFin").value;fill($("fFin"),l,l.includes(cur)?cur:"","Pilih finishing")}
+let editId=null,thumb="",touched={};
+$("fStatus").innerHTML=STATUS.map(s=>`<option>${s[0]}</option>`).join("");
+function auto(){
+ const p=find($("fKartu").value,$("fFin").value),n=+$("fPcs").value||1;
+ if(p){if(!touched.modal)$("fModal").value=p.hpp||"";if(!touched.jual)$("fJual").value=p.jual*n}
+ const tot=(+$("fModal").value||0)*n,cair=$("fCair").value;
+ $("sum").innerHTML=(p?`Harga jual otomatis: <b>${rp(p.jual)}</b> / pcs<br>`:`Pilih kartu dan finishing untuk mengisi harga otomatis.<br>`)+`Total modal: <b>${rp(tot)}</b> · Untung: <b>${cair===""?"-":rp(cair-tot)}</b> <span class="n">(Cair − Total modal)</span>`;
+}
+function setThumb(d){thumb=d||"";$("fTh").innerHTML=d?`<img src="${d}" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`:"Tanpa"}
+function openForm(id,st){
+ editId=id;const c=id&&cards.find(x=>x.id===id);
+ $("mTitle").textContent=c?"Ubah order":"Order baru";$("mDel").style.display=c?"":"none";
+ const last=cards.reduce((m,x)=>Math.max(m,+x.frog||0),0);
+ $("fTgl").value=c?c.tgl:new Date().toLocaleDateString("sv-SE");$("fFrog").value=c?c.frog:(last||"");
+ $("fStatus").value=c?stOf(c):st||STATUS[0][0];$("fNama").value=c?c.nama:"";$("fDesain").value=c?c.desain:"";
+ fill($("fKartu"),uniq(prices.map(p=>norm(p.variasi))),c?c.kartu:"","Pilih kartu");
+ if(c)fill($("fFin"),uniq(prices.filter(p=>norm(p.variasi)===c.kartu).map(p=>p.kategori)),c.finishing,"Pilih finishing");else{$("fFin").innerHTML="";refreshFin()}
+ $("fNo").value=c?c.noPesanan:"";$("fPlat").value=c?c.platform:"";$("fPcs").value=c?c.pcs||1:1;$("fVar").value=c?c.variasi:"";
+ $("fModal").value=c?c.modal:"";$("fJual").value=c?c.jual:"";$("fNeto").value=c?c.neto:"";$("fCair").value=c?c.cair:"";$("fCat").value=c?c.catatan:"";
+ setThumb(c?c.thumb:"");touched={};
+ if(c){const p=find(c.kartu,c.finishing),n=+c.pcs||1;touched.modal=c.modal!==""&&(!p||+c.modal!==p.hpp);touched.jual=c.jual!==""&&(!p||+c.jual!==p.jual*n)}
+ auto();$("mForm").classList.add("open");setTimeout(()=>$("fNama").focus(),50);
+}
+$("fKartu").onchange=()=>{touched={};refreshFin();auto()};
+$("fFin").onchange=()=>{touched={};auto()};
+$("fPcs").oninput=()=>{touched.jual=false;auto()};
+$("fModal").oninput=()=>{touched.modal=true;auto()};
+$("fJual").oninput=()=>{touched.jual=true;auto()};
+$("fCair").oninput=auto;
+const closeForm=()=>$("mForm").classList.remove("open");
+$("mCancel").onclick=closeForm;$("mForm").addEventListener("click",e=>{if(e.target.id==="mForm")closeForm()});
+$("bNew").onclick=()=>openForm();
+$("mSave").onclick=()=>{
+ const need=[["fTgl","TGL"],["fFrog","Frog ke -"],["fNama","Nama"],["fDesain","Desain"],["fKartu","Kartu"],["fFin","Finishing"]].filter(([i])=>!$(i).value.trim());
+ if(need.length){toast("Lengkapi dulu: "+need.map(n=>n[1]).join(", "));$(need[0][0]).focus();return}
+ const nv=i=>$(i).value===""?"":+$(i).value;
+ const d={tgl:$("fTgl").value,frog:+$("fFrog").value,nama:$("fNama").value.trim(),noPesanan:$("fNo").value.trim(),pcs:+$("fPcs").value||1,variasi:$("fVar").value.trim(),desain:$("fDesain").value.trim(),kartu:$("fKartu").value,finishing:$("fFin").value,catatan:$("fCat").value.trim(),modal:nv("fModal"),platform:$("fPlat").value.trim(),status:$("fStatus").value,jual:nv("fJual"),neto:nv("fNeto"),cair:nv("fCair"),thumb};
+ let c=editId&&cards.find(x=>x.id===editId);
+ if(c)Object.assign(c,d);else{c={id:uid(),...d};cards.push(c)}
+ render();closeForm();push({action:"upsert",card:c});
+};
+$("mDel").onclick=()=>{if(confirm("Hapus order ini juga dari sheet?")){cards=cards.filter(x=>x.id!==editId);render();closeForm();push({action:"delete",id:editId})}};
+$("fClr").onclick=()=>setThumb("");
+function imgToThumb(f){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,160/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);setThumb(cv.toDataURL("image/jpeg",.7))};im.src=r.result};r.readAsDataURL(f)}
+$("fFile").onchange=e=>{e.target.files[0]&&imgToThumb(e.target.files[0]);e.target.value=""};
+document.addEventListener("paste",e=>{if(!$("mForm").classList.contains("open"))return;for(const it of e.clipboardData.items)if(it.type.startsWith("image/")){e.preventDefault();imgToThumb(it.getAsFile());toast("Gambar ditempel");return}});
+
+/* ---- sidebar harga ---- */
+function drawPrices(){
+ const q=$("pSearch").value.toLowerCase();let h="",k="";
+ prices.filter(p=>(p.kategori+" "+p.variasi).toLowerCase().includes(q)).forEach(p=>{if(p.kategori!==k){k=p.kategori;h+=`<div class="pk">${esc(k)}</div>`}h+=`<div class="pr"><span>${esc(p.variasi)}</span><b>${rp(p.jual)}</b></div>`});
+ $("pList").innerHTML=h||'<p class="n">Belum ada data harga. Sambungkan ke sheet dulu.</p>';
+}
+$("bPrice").onclick=()=>{const s=$("side"),o=s.classList.toggle("open");$("bPrice").classList.toggle("on",o);if(o){drawPrices();if(innerWidth<=900)setTimeout(()=>s.scrollIntoView({behavior:"smooth"}),50)}};
+$("sClose").onclick=()=>{$("side").classList.remove("open");$("bPrice").classList.remove("on")};
+$("pSearch").oninput=drawPrices;
+
+/* ---- pengaturan & muat ulang ---- */
+$("bCfg").onclick=()=>{$("cUrl").value=cfg.url||"";$("cKey").value=cfg.key||"";$("mCfg").classList.add("open")};
+$("cCancel").onclick=()=>$("mCfg").classList.remove("open");
+$("cSave").onclick=()=>{const u=$("cUrl").value.trim();if(!/^https:\/\/script\.google\.com\//.test(u)){toast("URL harus dari script.google.com");return}cfg={url:u,key:$("cKey").value};sv("fp-cfg",cfg);$("mCfg").classList.remove("open");sync()};
+$("bReload").onclick=()=>sync();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cfg.url&&!T)sync()});
+setInterval(()=>{if(cfg.url&&!document.hidden&&!T&&!document.querySelector(".modal.open"))sync()},90000);
+render();
+if(cfg.url)sync();else{setSync("off");setTimeout(()=>$("bCfg").click(),400)}
+</script>
+</body>
+</html>
