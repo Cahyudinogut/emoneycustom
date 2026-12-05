@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Papan Kerja Frogress Shop</title>
+<link rel="icon" type="image/x-icon" href="https://github.com/Cahyudinogut/emoneycustom/blob/main/images/Frogress-shop.ico?raw=true">
+<link rel="shortcut icon" href="https://github.com/Cahyudinogut/emoneycustom/blob/main/images/Frogress-shop.ico?raw=true">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--g:#7cc99a;--gd:#3f9c68;--bg:#f2f6f4;--ink:#26332d;--mut:#6b7a72;--ln:#dfe7e2}
@@ -12,12 +14,13 @@
 body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:20}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--ln)}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;text-decoration:none;color:inherit}
-.brand img{height:38px;max-width:150px;object-fit:contain}
+.brand img{height:34px;max-width:150px;object-fit:contain}
 .bcol{display:flex;flex-direction:column;gap:6px;min-width:0}
 .msel{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .msel select{width:auto;font-weight:800;border-radius:99px;background:#e6efe9;border:0;padding:5px 12px;cursor:pointer}
+.plus{width:30px;height:30px;padding:0;border-radius:50%;font-size:18px;line-height:1}
 .kv{font-size:12.5px;font-weight:800;color:#33443b;margin:1px 0}
 .mod{font-size:12.5px;font-weight:800;color:var(--gd);margin:2px 0}
 #logoFb{display:none;align-items:center;gap:8px}
@@ -55,7 +58,7 @@ img.th{cursor:zoom-in}
 .add{border:2px dashed #0002;background:transparent;border-radius:10px;padding:6px;color:var(--mut);font-weight:700}
 .ghostcard{position:fixed;z-index:99;pointer-events:none;width:250px;box-shadow:0 10px 26px #0004}
 /* sidebar */
-.side{width:440px;flex:none;position:sticky;top:104px;max-height:calc(100vh - 116px);background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 6px #0002}
+.side{width:440px;flex:none;position:sticky;top:12px;max-height:calc(100vh - 24px);background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 6px #0002}
 .tabs{display:flex;background:#e6efe9}
 .tab{flex:1;border:0;background:transparent;padding:10px;font-weight:800;color:var(--mut)}
 .tab.on{background:#fff;color:var(--ink);border-radius:14px 14px 0 0}
@@ -120,13 +123,13 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
   <img src="logo.png" alt="Frogress Shop" onerror="this.style.display='none';logoFb.style.display='flex'">
   <div id="logoFb"><svg width="38" height="38" viewBox="0 0 40 40"><circle cx="11" cy="11" r="7" fill="#7cc99a"/><circle cx="29" cy="11" r="7" fill="#7cc99a"/><ellipse cx="20" cy="24" rx="16" ry="13" fill="#7cc99a"/><circle cx="11" cy="11" r="3.2" fill="#fff"/><circle cx="29" cy="11" r="3.2" fill="#fff"/><circle cx="11" cy="11.5" r="1.6" fill="#26332d"/><circle cx="29" cy="11.5" r="1.6" fill="#26332d"/><path d="M12 26q8 6 16 0" stroke="#26332d" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Frogress Shop</div>
  </a>
- <div class="msel"><select id="mSel" aria-label="Pilih bulan data orderan"></select><button class="b alt" id="bMonth" style="padding:4px 12px">+ Buat database bulan baru</button></div>
+ <div class="msel"><select id="mSel" aria-label="Pilih bulan data orderan"></select><button class="b alt plus" id="bMonth" title="Buat database bulan baru" aria-label="Buat database bulan baru">+</button></div>
  </div>
  <div class="btns">
   <span class="chip" id="sync">Belum terhubung</span>
-  <button class="b" id="bNew">+ Input Data</button>
-  <button class="b alt" id="bPrice">Lihat harga</button>
-  <a class="b alt" style="text-decoration:none" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1pTsFd1q77DC6EhHKjsg9D2sA0cP8LOXxa6vHNQaYoEo/edit">Buka Sheet</a>
+  
+  
+  
   <button class="b alt" id="bReload" title="Muat ulang dari sheet">⟳</button>
   <button class="b alt" id="bCfg" title="Pengaturan">⚙</button>
  </div>
@@ -389,7 +392,6 @@ $("fJual").oninput=()=>{touched.jual=true;auto()};
 $("fCair").oninput=auto;
 const closeForm=()=>closeM();
 $("mCancel").onclick=closeForm;$("mForm").addEventListener("click",e=>{if(e.target.id==="mForm")closeForm()});
-$("bNew").onclick=()=>openForm();
 $("mSave").onclick=()=>{
  const need=[["fTgl","TGL"],["fFrog","Frog ke -"],["fNama","Nama"],["fPlat","Platform"],["fDesain","Desain"],["fKartu","Kartu"],["fFin","Finishing"]].filter(([i])=>!$(i).value.trim());
  if(need.length){toast("Lengkapi dulu: "+need.map(n=>n[1]).join(", "));const f=$(need[0][0]);f.type==="hidden"?$("plat").scrollIntoView({block:"center"}):f.focus();return}
@@ -412,7 +414,6 @@ document.addEventListener("paste",e=>{if(!$("mForm").classList.contains("open"))
 /* ---- sidebar: tab & harga ---- */
 function tab(t){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$("tabRekap").hidden=t!=="rekap";$("tabHarga").hidden=t!=="harga";if(t==="harga")drawPrices()}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.t));
-$("bPrice").onclick=()=>{tab("harga");$("side").scrollIntoView({behavior:"smooth",block:"start"})};
 function drawPrices(){
  const q=$("pSearch").value.toLowerCase();let h="",k="";
  pricesRaw.filter(p=>(p.kategori+" "+p.variasi).toLowerCase().includes(q)).forEach(p=>{if(p.kategori!==k){k=p.kategori;h+=`<div class="pk">${esc(k)}</div>`}h+=`<div class="pr"><span>${esc(p.variasi)}<br><small class="n">Modal ${rp(p.hpp)}</small></span><b>${rp(p.jual)}</b></div>`});
