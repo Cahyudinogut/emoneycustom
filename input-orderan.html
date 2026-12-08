@@ -38,6 +38,9 @@ button{cursor:pointer}
 .card.cmp .ct h3{font-size:13.5px}
 .srch{flex:1 1 220px;max-width:380px;min-width:160px}
 .srch input{border-radius:99px;padding:7px 14px;background:#f2f6f4;border:1px solid var(--ln)}
+.card.ib{box-shadow:0 -4px 0 var(--gd)}.card.ia{box-shadow:0 4px 0 var(--gd)}
+body.noside .side{display:none}
+#bSide.on{background:var(--g)}
 .mm{margin-left:auto;border:0;background:#fff9;border-radius:8px;width:28px;height:28px;font-weight:800;font-size:15px;line-height:1}
 .mm:hover{background:#fff}
 #rtbl th.ac,#rtbl td.ac{position:sticky;right:0;background:#fff;box-shadow:-3px 0 4px #0001}
@@ -161,6 +164,7 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
   
   <button class="b alt" id="bReload" title="Muat ulang dari sheet">⟳</button>
   <button class="b alt" id="bCfg" title="Pengaturan">⚙</button>
+  <button class="b alt on" id="bSide" title="Sembunyikan / tampilkan rekap" aria-label="Sembunyikan atau tampilkan rekap">◧</button>
   <button class="b alt" id="bMinAll" title="Minimize semua status" aria-label="Minimize semua status">−</button><button class="b alt" id="bMaxAll" title="Maximize semua status" aria-label="Maximize semua status">▢</button>
  </div>
 </header>
@@ -168,7 +172,7 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
 <div class="app">
  <div class="main"><div id="fbar"></div><div class="board" id="board"></div></div>
  <aside class="side" id="side">
-  <div class="tabs"><button class="tab on" data-t="rekap">Rekap &amp; Filter</button><button class="tab" data-t="harga">Harga</button><button class="tab" data-t="trx">Transaksi</button></div>
+  <div class="tabs"><button class="tab on" data-t="rekap">Rekap &amp; Filter</button><button class="tab" data-t="harga">Harga</button><button class="tab" data-t="trx">Transaksi</button><button class="x" id="sideHide" title="Sembunyikan rekap" aria-label="Sembunyikan rekap" style="margin:auto 8px;flex:none">»</button></div>
   <div class="sb" id="tabRekap"></div>
   <div class="sb" id="tabHarga" hidden><input id="pSearch" placeholder="Cari produk..." style="margin-bottom:6px"><div id="pList"></div></div>
   <div class="sb" id="tabTrx" hidden></div>
@@ -236,7 +240,7 @@ const rp=n=>(n<0?"-":"")+"Rp"+Math.abs(Number(n)||0).toLocaleString("id-ID");
 const nf=n=>Number(n||0).toLocaleString("id-ID");
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("Penyimpanan browser penuh")}};
-let cfg=ld("fp-cfg",{}),month=ld("fp-month",""),months=ld("fp-months",[]),cards=ld("fp-cards:"+ld("fp-month",""),[]),pricesRaw=ld("fp-prices",[]),prices=[],Q=ld("fp-q",[]),flt="",bigCache={},period="bulan",trxRows=ld("fp-trx",[]),wd=ld("fp-wd",[]),pendingFocus="",sortBy=ld("fp-sort","tglD"),ocount={},minim=ld("fp-min",{}),drafts=ld("fp-drafts",[]),formOpen=false,curDraft="",formSnap="",gq="",tcMap=ld("fp-tc",{}),wdS={open:false,id:"",t:"",n:"",k:""};
+let cfg=ld("fp-cfg",{}),month=ld("fp-month",""),months=ld("fp-months",[]),cards=ld("fp-cards:"+ld("fp-month",""),[]),pricesRaw=ld("fp-prices",[]),prices=[],Q=ld("fp-q",[]),flt="",bigCache={},period="bulan",trxRows=ld("fp-trx",[]),wd=ld("fp-wd",[]),pendingFocus="",sortBy=ld("fp-sort","tglD"),ocount={},minim=ld("fp-min",{}),drafts=ld("fp-drafts",[]),formOpen=false,curDraft="",formSnap="",gq="",boardSort=ld("fp-bsort","manual"),sideHidden=ld("fp-side",false),tcMap=ld("fp-tc",{}),wdS={open:false,id:"",t:"",n:"",k:""};
 /* Nama finishing baru: Emboss = 3D, 3D Image = 3D Auto, 1 Sisi = 1s, 2 Sisi = 2s */
 const STD3D=["3D Auto 1s","3D Auto 2s"];
 function ren(n){return String(n??"").replace(/\bEmboss\b/gi,"3D").replace(/3D[\s-]*Image/gi,"3D Auto").replace(/\b([12])\s*sisi\b/gi,"$1s").replace(/\s+/g," ").trim()}
@@ -312,12 +316,35 @@ function compactHTML(c,dr){
 function draftHTML(d){
  const it=fi(d),kv=[it.kartu,ren(it.finishing||"")].filter(Boolean).join(" - "),meta=[d.frog?"Frog ke-"+d.frog:"",d.platform,d.items&&d.items.length>1?d.items.length+" item":""].filter(Boolean).join(" · ");
  return `<div class="card draft" data-draft="${d.id}" draggable="false">${d.thumb?`<img class="th" src="${d.thumb}" alt="" draggable="false">`:`<div class="th">Draft</div>`}<div class="ct"><h3>${esc(d.nama||"(belum ada nama)")} <span class="tag warnt">Draft</span></h3><div class="kv">${esc(kv||"belum pilih produk")}</div><div class="meta">${esc(meta)}</div><p class="ds">${esc(it.desain)}</p><div class="act"><button data-a="dcont">Lanjutkan</button><button data-a="ddel" class="del">Hapus</button></div></div></div>`}
+const getOrd=()=>ld("fp-ord:"+month,[]);
+function colSort(list){
+ const w=list.map((c,i)=>[c,i]);
+ if(boardSort==="frogA"||boardSort==="frogD"){const d=boardSort==="frogA"?1:-1;return w.sort((a,b)=>d*((+a[0].frog||0)-(+b[0].frog||0))||a[1]-b[1]).map(x=>x[0])}
+ const o=getOrd();if(!o.length)return list;const ix=new Map(o.map((id,i)=>[id,i])),k=x=>ix.has(x[0].id)?ix.get(x[0].id):1e6+x[1];
+ return w.sort((a,b)=>k(a)-k(b)).map(x=>x[0])}
+function displayOrder(){const all=[];STATUS.forEach(([st])=>colSort(cards.filter(c=>stOf(c)===st)).forEach(c=>all.push(c.id)));return all}
+function reorder(id,tid,after){
+ let a=displayOrder().filter(x=>x!==id);
+ if(tid){const i=a.indexOf(tid);if(i<0)a.push(id);else a.splice(after?i+1:i,0,id)}else a.push(id);
+ boardSort="manual";sv("fp-bsort",boardSort);sv("fp-ord:"+month,a)}
+function mark(el,y,id){
+ document.querySelectorAll(".ia,.ib").forEach(x=>x.classList.remove("ia","ib"));
+ const t=el&&el.closest&&el.closest(".card[data-id]");if(!t||t.dataset.id===id)return;
+ const r=t.getBoundingClientRect();t.classList.add(y>r.top+r.height/2?"ia":"ib")}
+function dropAt(id,st,el,y){
+ const t=el&&el.closest&&el.closest(".card");
+ let skip=false,tid="",after=false;
+ if(t&&t.dataset.draft!==undefined)skip=true;
+ else if(t&&t.dataset.id===id)skip=true;
+ else if(t){tid=t.dataset.id;const r=t.getBoundingClientRect();after=y>r.top+r.height/2}
+ if(moveTo(id,st)===false||skip)return;
+ reorder(id,tid,after);drawBoard()}
 function drawBoard(){
  const v=vis();
  const dl=visDrafts();
- $("fbar").innerHTML=(gq.trim()?`<span class="chip ok">Cari: "${esc(gq.trim())}" · ${v.length+dl.length} hasil</span><button class="b alt" id="gClear" style="padding:3px 10px">Hapus pencarian ✕</button>`:"")+(flt!==""?`<span class="chip ok">Filter: ${frogName(flt)}</span><button class="b alt" id="fClear" style="padding:3px 10px">Tampilkan semua ✕</button>`:"")+(dl.length?`<span class="chip err" id="dnote" style="cursor:pointer">⚠ ${dl.length} deck Draft belum diselesaikan</span>`:"");
+ $("fbar").innerHTML=`<select id="bSort" style="width:auto;padding:4px 8px" aria-label="Urutan deck"><option value="manual"${boardSort==="manual"?" selected":""}>Urutan deck: manual (seret atas-bawah)</option><option value="frogA"${boardSort==="frogA"?" selected":""}>Urutan deck: Frog ke- terkecil dulu</option><option value="frogD"${boardSort==="frogD"?" selected":""}>Urutan deck: Frog ke- terbesar dulu</option></select>`+(gq.trim()?`<span class="chip ok">Cari: "${esc(gq.trim())}" · ${v.length+dl.length} hasil</span><button class="b alt" id="gClear" style="padding:3px 10px">Hapus pencarian ✕</button>`:"")+(flt!==""?`<span class="chip ok">Filter: ${frogName(flt)}</span><button class="b alt" id="fClear" style="padding:3px 10px">Tampilkan semua ✕</button>`:"")+(dl.length?`<span class="chip err" id="dnote" style="cursor:pointer">⚠ ${dl.length} deck Draft belum diselesaikan</span>`:"");
  $("board").innerHTML=STATUS.map(([st,bg,pill])=>{
-  const cs=v.filter(c=>stOf(c)===st),mn=!!minim[st],ds=st===STATUS[0][0]?dl:[];
+  const cs=colSort(v.filter(c=>stOf(c)===st)),mn=!!minim[st],ds=st===STATUS[0][0]?dl:[];
   const body=ds.map(d=>mn?compactHTML(d,true):draftHTML(d)).join("")+cs.map(c=>mn?compactHTML(c):cardHTML(c)).join("");
   return `<section class="col" data-st="${st}" style="background:${bg}"><div class="ch"><span class="pill" style="background:${pill}">${st}</span><span class="n">${cs.length+ds.length}</span><button class="mm" data-a="mm" title="${mn?"Maximize":"Minimize"}" aria-label="${mn?"Maximize":"Minimize"} ${st}">${mn?"▢":"−"}</button></div>
   <div class="cards">${body}</div><button class="add" data-a="add">+ Order baru</button></section>`}).join("");
@@ -445,14 +472,21 @@ $("zIn").onclick=()=>zoomT(1);$("zOut").onclick=()=>zoomT(-1);
 function render(){ocount={};cards.forEach(c=>{if(c.noPesanan)ocount[c.noPesanan]=(ocount[c.noPesanan]||0)+1});drawBoard();drawRekap();drawTable();if(pendingFocus&&focusDeck(pendingFocus))pendingFocus="";if(!$("tabTrx").hidden)drawTrx()}
 $("gSearch").addEventListener("input",e=>{gq=e.target.value;render()});
 $("gSearch").addEventListener("keydown",e=>{if(e.key==="Escape"){gq="";e.target.value="";render()}});
+function applySide(){document.body.classList.toggle("noside",!!sideHidden);$("bSide").classList.toggle("on",!sideHidden);$("bSide").title=sideHidden?"Tampilkan rekap":"Sembunyikan rekap"}
+const toggleSide=()=>{sideHidden=!sideHidden;sv("fp-side",sideHidden);applySide()};
+$("bSide").onclick=toggleSide;$("sideHide").onclick=toggleSide;applySide();
 $("bMinAll").onclick=()=>{STATUS.forEach(s=>minim[s[0]]=true);sv("fp-min",minim);drawBoard()};
 $("bMaxAll").onclick=()=>{STATUS.forEach(s=>minim[s[0]]=false);sv("fp-min",minim);drawBoard()};
 $("tabRekap").addEventListener("click",e=>{const tr=e.target.closest("tr[data-f]");if(tr)setFilter(tr.dataset.f===flt?"":tr.dataset.f)});
 $("tabRekap").addEventListener("change",e=>{if(e.target.id==="fFilter")setFilter(e.target.value)});
+$("fbar").addEventListener("change",e=>{if(e.target.id==="bSort"){boardSort=e.target.value;sv("fp-bsort",boardSort);drawBoard()}});
 $("fbar").addEventListener("click",e=>{if(e.target.id==="fClear")setFilter("");if(e.target.id==="gClear"){gq="";$("gSearch").value="";render()}if(e.target.closest("#dnote")){const el=document.querySelector(".card[data-draft]");if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2400)}}});
 
-function moveTo(id,st){const c=cards.find(x=>x.id===id);if(!c||stOf(c)===st)return;c.status=st;render();push({action:"upsert",card:c});
- if(st==="Selesai"&&(!orderCair(c)||!orderTgl(c))){toast("Status Selesai: isi nominal dan tanggal Cair dulu");setTimeout(()=>{openForm(id);$("cairWarn").scrollIntoView({block:"center"})},60)}}
+function moveTo(id,st){const c=cards.find(x=>x.id===id);if(!c)return false;if(stOf(c)===st)return true;
+ if(st==="Selesai"&&(!orderCair(c)||!orderTgl(c))){
+  toast("Ditolak: status Selesai harus sudah ada nominal dan tanggal Cair. Status tetap "+stOf(c)+".");
+  setTimeout(()=>{openForm(id);$("fStatus").value="Selesai";updateSum();$("cairWarn").scrollIntoView({block:"center"})},60);return false}
+ c.status=st;render();push({action:"upsert",card:c});return true}
 $("board").addEventListener("click",e=>{
  const dc=e.target.closest(".card[data-draft]");
  if(dc){const bb=e.target.closest("button");if(bb&&bb.dataset.a==="ddel"){if(confirm("Hapus draft ini?")){drafts=drafts.filter(x=>x.id!==dc.dataset.draft);saveDrafts();render()}}else openDraft(dc.dataset.draft);return}
@@ -468,9 +502,9 @@ $("board").addEventListener("click",e=>{
 });
 let dragId=null;
 $("board").addEventListener("dragstart",e=>{const c=e.target.closest(".card");if(!c)return;dragId=c.dataset.id;c.classList.add("drag");e.dataTransfer.setData("text/plain",dragId)});
-$("board").addEventListener("dragend",()=>{dragId=null;document.querySelectorAll(".over,.drag").forEach(x=>x.classList.remove("over","drag"))});
-$("board").addEventListener("dragover",e=>{const c=e.target.closest(".col");if(c&&dragId){e.preventDefault();document.querySelectorAll(".over").forEach(x=>x!==c&&x.classList.remove("over"));c.classList.add("over")}});
-$("board").addEventListener("drop",e=>{const c=e.target.closest(".col");if(c&&dragId){e.preventDefault();moveTo(dragId,c.dataset.st)}});
+$("board").addEventListener("dragend",()=>{dragId=null;document.querySelectorAll(".over,.drag,.ia,.ib").forEach(x=>x.classList.remove("over","drag","ia","ib"))});
+$("board").addEventListener("dragover",e=>{const c=e.target.closest(".col");if(c&&dragId){e.preventDefault();document.querySelectorAll(".over").forEach(x=>x!==c&&x.classList.remove("over"));c.classList.add("over");mark(e.target,e.clientY,dragId)}});
+$("board").addEventListener("drop",e=>{const c=e.target.closest(".col");if(c&&dragId){e.preventDefault();const id=dragId;dragId=null;document.querySelectorAll(".over,.drag,.ia,.ib").forEach(x=>x.classList.remove("over","drag","ia","ib"));dropAt(id,c.dataset.st,e.target,e.clientY)}});
 let T=null;
 $("board").addEventListener("pointerdown",e=>{
  if(e.pointerType==="mouse")return;const card=e.target.closest(".card");if(!card||card.dataset.draft||e.target.closest("button"))return;
@@ -481,10 +515,10 @@ document.addEventListener("pointermove",e=>{
  if(!T.on){if(Math.hypot(e.clientX-T.x,e.clientY-T.y)>10){clearTimeout(T.tm);T=null}return}
  T.g.style.left=e.clientX-125+"px";T.g.style.top=e.clientY-30+"px";
  const col=document.elementFromPoint(e.clientX,e.clientY)?.closest(".col");
- document.querySelectorAll(".over").forEach(x=>x!==col&&x.classList.remove("over"));col&&col.classList.add("over");
+ document.querySelectorAll(".over").forEach(x=>x!==col&&x.classList.remove("over"));col&&col.classList.add("over");mark(document.elementFromPoint(e.clientX,e.clientY),e.clientY,T.card.dataset.id);
  if(innerHeight-e.clientY<70)scrollBy(0,12);else if(e.clientY<110)scrollBy(0,-12)});
 document.addEventListener("touchmove",e=>{if(T&&T.on)e.preventDefault()},{passive:false});
-function endT(e,ok){if(!T)return;clearTimeout(T.tm);if(T.on){T.g.remove();const col=ok&&document.elementFromPoint(e.clientX,e.clientY)?.closest(".col");document.querySelectorAll(".over,.drag").forEach(x=>x.classList.remove("over","drag"));if(col)moveTo(T.card.dataset.id,col.dataset.st)}T=null}
+function endT(e,ok){if(!T)return;clearTimeout(T.tm);if(T.on){T.g.remove();const el=ok&&document.elementFromPoint(e.clientX,e.clientY),col=el&&el.closest(".col");document.querySelectorAll(".over,.drag,.ia,.ib").forEach(x=>x.classList.remove("over","drag","ia","ib"));if(col)dropAt(T.card.dataset.id,col.dataset.st,el,e.clientY)}T=null}
 document.addEventListener("pointerup",e=>endT(e,true));document.addEventListener("pointercancel",e=>endT(e,false));
 
 /* ---- preview thumbnail ---- */
