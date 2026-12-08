@@ -40,7 +40,6 @@ button{cursor:pointer}
 .srch input{border-radius:99px;padding:7px 14px;background:#f2f6f4;border:1px solid var(--ln)}
 .card.ib{box-shadow:0 -4px 0 var(--gd)}.card.ia{box-shadow:0 4px 0 var(--gd)}
 body.noside .side{display:none}
-#bSide.on{background:var(--g)}
 .mm{margin-left:auto;border:0;background:#fff9;border-radius:8px;width:28px;height:28px;font-weight:800;font-size:15px;line-height:1}
 .mm:hover{background:#fff}
 #rtbl th.ac,#rtbl td.ac{position:sticky;right:0;background:#fff;box-shadow:-3px 0 4px #0001}
@@ -145,6 +144,21 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
 .lbx img{min-width:min(70vw,360px);max-width:94vw;max-height:82vh;object-fit:contain;background:#fff;border-radius:12px}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#26332d;color:#fff;padding:8px 14px;border-radius:10px;display:none;z-index:200;max-width:90vw}
 @media(max-width:900px){.app{flex-direction:column;padding:8px}.main,.side{width:100%}.side{position:static;max-height:none}.board{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}.rec{padding:0 8px 24px}}
+.card:not(.ghostcard){position:relative}
+.cm{position:absolute;top:5px;right:5px;border:0;background:#eef3f0;border-radius:7px;width:24px;height:24px;font-weight:800;font-size:13px;line-height:1;padding:0;z-index:2}
+.cm:hover{background:#dfe9e3}
+.ghostcard .cm{display:none}
+.card:not(.ghostcard):not(.draft) .ct>h3:first-child,.card.cmp .ct h3,.card.cmp .ct>.meta:first-child{padding-right:28px;overflow-wrap:anywhere}
+.app{position:relative}
+.sidebtn{width:30px;height:30px;border:0;border-radius:8px;background:var(--g);color:#1d3a2b;font-weight:800;font-size:18px;line-height:1;padding:0;flex:none;cursor:pointer}
+.sidebtn:hover{background:#6dbd8c}
+#sideHide{margin:auto 8px}
+#sideShow{display:none;position:absolute;top:12px;right:12px;z-index:5;box-shadow:0 1px 4px #0003}
+body.noside #sideShow{display:block}
+body.noside #fbar{padding-right:40px}
+#bMM{background:#fff;border:1px solid var(--ln);width:30px;height:30px;margin-left:auto;flex:none}
+.seg{display:flex;gap:6px;margin:4px 0 6px}.seg .b{padding:4px 12px;font-size:12.5px}
+@media(max-width:900px){#sideShow{top:8px;right:8px}}
 </style>
 </head>
 <body>
@@ -164,15 +178,14 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
   
   <button class="b alt" id="bReload" title="Muat ulang dari sheet">⟳</button>
   <button class="b alt" id="bCfg" title="Pengaturan">⚙</button>
-  <button class="b alt on" id="bSide" title="Sembunyikan / tampilkan rekap" aria-label="Sembunyikan atau tampilkan rekap">◧</button>
-  <button class="b alt" id="bMinAll" title="Minimize semua status" aria-label="Minimize semua status">−</button><button class="b alt" id="bMaxAll" title="Maximize semua status" aria-label="Maximize semua status">▢</button>
  </div>
 </header>
 
 <div class="app">
+ <button class="sidebtn" id="sideShow" aria-label="Tampilkan rekap" title="Tampilkan rekap">‹</button>
  <div class="main"><div id="fbar"></div><div class="board" id="board"></div></div>
  <aside class="side" id="side">
-  <div class="tabs"><button class="tab on" data-t="rekap">Rekap &amp; Filter</button><button class="tab" data-t="harga">Harga</button><button class="tab" data-t="trx">Transaksi</button><button class="x" id="sideHide" title="Sembunyikan rekap" aria-label="Sembunyikan rekap" style="margin:auto 8px;flex:none">»</button></div>
+  <div class="tabs"><button class="tab on" data-t="rekap">Rekap &amp; Filter</button><button class="tab" data-t="harga">Harga</button><button class="tab" data-t="trx">Transaksi</button><button class="sidebtn" id="sideHide" aria-label="Sembunyikan rekap" title="Sembunyikan rekap">›</button></div>
   <div class="sb" id="tabRekap"></div>
   <div class="sb" id="tabHarga" hidden><input id="pSearch" placeholder="Cari produk..." style="margin-bottom:6px"><div id="pList"></div></div>
   <div class="sb" id="tabTrx" hidden></div>
@@ -240,7 +253,7 @@ const rp=n=>(n<0?"-":"")+"Rp"+Math.abs(Number(n)||0).toLocaleString("id-ID");
 const nf=n=>Number(n||0).toLocaleString("id-ID");
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("Penyimpanan browser penuh")}};
-let cfg=ld("fp-cfg",{}),month=ld("fp-month",""),months=ld("fp-months",[]),cards=ld("fp-cards:"+ld("fp-month",""),[]),pricesRaw=ld("fp-prices",[]),prices=[],Q=ld("fp-q",[]),flt="",bigCache={},period="bulan",trxRows=ld("fp-trx",[]),wd=ld("fp-wd",[]),pendingFocus="",sortBy=ld("fp-sort","tglD"),ocount={},minim=ld("fp-min",{}),drafts=ld("fp-drafts",[]),formOpen=false,curDraft="",formSnap="",gq="",boardSort=ld("fp-bsort","manual"),sideHidden=ld("fp-side",false),tcMap=ld("fp-tc",{}),wdS={open:false,id:"",t:"",n:"",k:""};
+let cfg=ld("fp-cfg",{}),month=ld("fp-month",""),months=ld("fp-months",[]),cards=ld("fp-cards:"+ld("fp-month",""),[]),pricesRaw=ld("fp-prices",[]),prices=[],Q=ld("fp-q",[]),flt="",bigCache={},period="bulan",trxRows=ld("fp-trx",[]),wd=ld("fp-wd",[]),pendingFocus="",sortBy=ld("fp-sort","tglD"),ocount={},minim=ld("fp-min",{}),drafts=ld("fp-drafts",[]),formOpen=false,curDraft="",formSnap="",gq="",boardSort=ld("fp-bsort","manual"),cairF="selesai",cmin=ld("fp-cmin",{}),sideHidden=ld("fp-side",false),tcMap=ld("fp-tc",{}),wdS={open:false,id:"",t:"",n:"",k:""};
 /* Nama finishing baru: Emboss = 3D, 3D Image = 3D Auto, 1 Sisi = 1s, 2 Sisi = 2s */
 const STD3D=["3D Auto 1s","3D Auto 2s"];
 function ren(n){return String(n??"").replace(/\bEmboss\b/gi,"3D").replace(/3D[\s-]*Image/gi,"3D Auto").replace(/\b([12])\s*sisi\b/gi,"$1s").replace(/\s+/g," ").trim()}
@@ -304,7 +317,7 @@ function moneyLine(c){const j=nn(c.jual),m=calc(c).total,u=j-m;if(!j&&!m)return"
 function cardHTML(c){
  const meta=[c.frog!==""&&c.frog!=null?"Frog ke-"+c.frog:"",(c.pcs||1)+" pcs",c.variasi].filter(Boolean).join(" · ");
  const tags=[c.platform,dmy(c.tgl),c.noPesanan?"#"+String(c.noPesanan).slice(-6):"",nn(c.cair)?"Cair "+rp(c.cair)+(c.tglCair?" · "+dmy(c.tglCair):""):"",c.noPesanan&&ocount[c.noPesanan]>1?ocount[c.noPesanan]+" item":""].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
- return `<div class="card" data-id="${c.id}" draggable="true">${c.thumb?`<img class="th" src="${c.thumb}" alt="Lihat desain" draggable="false">`:`<div class="th">Tanpa</div>`}
+ return `<div class="card" data-id="${c.id}" draggable="true"><button class="cm" data-a="cm" title="Minimize deck" aria-label="Minimize deck">−</button>${c.thumb?`<img class="th" src="${c.thumb}" alt="Lihat desain" draggable="false">`:`<div class="th">Tanpa</div>`}
  <div class="ct"><h3>${esc(c.nama)}</h3><div class="kv">${esc([c.kartu,ren(c.finishing||"")].filter(Boolean).join(" - "))}</div><div class="mod">${moneyLine(c)}</div><div class="meta">${esc(meta)}</div><p class="ds">${esc(c.desain)}</p><div class="tags">${tags}${stOf(c)==="Selesai"&&(!orderCair(c)||!orderTgl(c))?'<span class="tag warnt">Cair / tgl cair belum diisi</span>':""}</div>
  <div class="act"><button data-a="prev" aria-label="Status sebelumnya">◀</button><button data-a="next" aria-label="Status berikutnya">▶</button><button data-a="edit">Ubah</button><button data-a="dup" title="Tambah item (produk/finishing lain) di no pesanan ini">+ Item</button><button data-a="del" class="del">Hapus</button></div></div></div>`;
 }
@@ -312,10 +325,14 @@ const visDrafts=()=>drafts.filter(d=>d.sheet===month&&(flt===""||fk(d)===flt)&&m
 const fi=x=>x.items&&x.items[0]?x.items[0]:x;
 function compactHTML(c,dr){
  const fr=c.frog?"Frog ke-"+c.frog:"",kv=[fi(c).kartu,ren(fi(c).finishing||"")].filter(Boolean).join(" - ");
- return `<div class="card cmp${dr?" draft":""}" ${dr?`data-draft="${c.id}" draggable="false"`:`data-id="${c.id}" draggable="true"`}><div class="ct"><div class="meta"><b>${esc(fr)}</b>${fr&&c.platform?" · ":""}${esc(c.platform||"")}${dr?' <span class="tag warnt">Draft</span>':""}</div><h3>${esc(c.nama||"(belum ada nama)")}</h3><div class="kv">${esc(kv||"-")}</div></div></div>`}
+ return `<div class="card cmp${dr?" draft":""}" ${dr?`data-draft="${c.id}" draggable="false"`:`data-id="${c.id}" draggable="true"`}>${dr?"":`<button class="cm" data-a="cm" title="Maximize deck" aria-label="Maximize deck">▢</button>`}<div class="ct"><div class="meta"><b>${esc(fr)}</b>${fr&&c.platform?" · ":""}${esc(c.platform||"")}${dr?' <span class="tag warnt">Draft</span>':""}</div><h3>${esc(c.nama||"(belum ada nama)")}${c.noPesanan?` <span class="n" style="font-weight:600">· ${esc(c.noPesanan)}</span>`:""}</h3><div class="kv">${esc(kv||"-")}</div></div></div>`}
 function draftHTML(d){
  const it=fi(d),kv=[it.kartu,ren(it.finishing||"")].filter(Boolean).join(" - "),meta=[d.frog?"Frog ke-"+d.frog:"",d.platform,d.items&&d.items.length>1?d.items.length+" item":""].filter(Boolean).join(" · ");
  return `<div class="card draft" data-draft="${d.id}" draggable="false">${d.thumb?`<img class="th" src="${d.thumb}" alt="" draggable="false">`:`<div class="th">Draft</div>`}<div class="ct"><h3>${esc(d.nama||"(belum ada nama)")} <span class="tag warnt">Draft</span></h3><div class="kv">${esc(kv||"belum pilih produk")}</div><div class="meta">${esc(meta)}</div><p class="ds">${esc(it.desain)}</p><div class="act"><button data-a="dcont">Lanjutkan</button><button data-a="ddel" class="del">Hapus</button></div></div></div>`}
+const isMin=c=>cmin[c.id]!==undefined?!!cmin[c.id]:!!minim[stOf(c)];
+function toggleCard(id){const c=cards.find(x=>x.id===id);if(!c)return;cmin[id]=!isMin(c);sv("fp-cmin",cmin);drawBoard()}
+function mmBtn(){const o=cards.some(c=>!isMin(c));return `<button class="mm" id="bMM" title="${o?"Minimize semua deck":"Maximize semua deck"}" aria-label="${o?"Minimize semua deck":"Maximize semua deck"}">${o?"−":"▢"}</button>`}
+function toggleAll(){const o=cards.some(c=>!isMin(c));STATUS.forEach(x=>minim[x[0]]=o);cmin={};sv("fp-min",minim);sv("fp-cmin",cmin);drawBoard()}
 const getOrd=()=>ld("fp-ord:"+month,[]);
 function colSort(list){
  const w=list.map((c,i)=>[c,i]);
@@ -342,10 +359,10 @@ function dropAt(id,st,el,y){
 function drawBoard(){
  const v=vis();
  const dl=visDrafts();
- $("fbar").innerHTML=`<select id="bSort" style="width:auto;padding:4px 8px" aria-label="Urutan deck"><option value="manual"${boardSort==="manual"?" selected":""}>Urutan deck: manual (seret atas-bawah)</option><option value="frogA"${boardSort==="frogA"?" selected":""}>Urutan deck: Frog ke- terkecil dulu</option><option value="frogD"${boardSort==="frogD"?" selected":""}>Urutan deck: Frog ke- terbesar dulu</option></select>`+(gq.trim()?`<span class="chip ok">Cari: "${esc(gq.trim())}" · ${v.length+dl.length} hasil</span><button class="b alt" id="gClear" style="padding:3px 10px">Hapus pencarian ✕</button>`:"")+(flt!==""?`<span class="chip ok">Filter: ${frogName(flt)}</span><button class="b alt" id="fClear" style="padding:3px 10px">Tampilkan semua ✕</button>`:"")+(dl.length?`<span class="chip err" id="dnote" style="cursor:pointer">⚠ ${dl.length} deck Draft belum diselesaikan</span>`:"");
+$("fbar").innerHTML=`<select id="bSort" style="width:auto;padding:4px 8px" aria-label="Urutan deck"><option value="manual"${boardSort==="manual"?" selected":""}>Urutan deck: manual (seret atas-bawah)</option><option value="frogA"${boardSort==="frogA"?" selected":""}>Urutan deck: Frog ke- terkecil dulu</option><option value="frogD"${boardSort==="frogD"?" selected":""}>Urutan deck: Frog ke- terbesar dulu</option></select>`+(gq.trim()?`<span class="chip ok">Cari: "${esc(gq.trim())}" · ${v.length+dl.length} hasil</span><button class="b alt" id="gClear" style="padding:3px 10px">Hapus pencarian ✕</button>`:"")+(flt!==""?`<span class="chip ok">Filter: ${frogName(flt)}</span><button class="b alt" id="fClear" style="padding:3px 10px">Tampilkan semua ✕</button>`:"")+(dl.length?`<span class="chip err" id="dnote" style="cursor:pointer">⚠ ${dl.length} deck Draft belum diselesaikan</span>`:"")+mmBtn();
  $("board").innerHTML=STATUS.map(([st,bg,pill])=>{
   const cs=colSort(v.filter(c=>stOf(c)===st)),mn=!!minim[st],ds=st===STATUS[0][0]?dl:[];
-  const body=ds.map(d=>mn?compactHTML(d,true):draftHTML(d)).join("")+cs.map(c=>mn?compactHTML(c):cardHTML(c)).join("");
+  const body=ds.map(d=>mn?compactHTML(d,true):draftHTML(d)).join("")+cs.map(c=>isMin(c)?compactHTML(c):cardHTML(c)).join("");
   return `<section class="col" data-st="${st}" style="background:${bg}"><div class="ch"><span class="pill" style="background:${pill}">${st}</span><span class="n">${cs.length+ds.length}</span><button class="mm" data-a="mm" title="${mn?"Maximize":"Minimize"}" aria-label="${mn?"Maximize":"Minimize"} ${st}">${mn?"▢":"−"}</button></div>
   <div class="cards">${body}</div><button class="add" data-a="add">+ Order baru</button></section>`}).join("");
 }
@@ -472,15 +489,13 @@ $("zIn").onclick=()=>zoomT(1);$("zOut").onclick=()=>zoomT(-1);
 function render(){ocount={};cards.forEach(c=>{if(c.noPesanan)ocount[c.noPesanan]=(ocount[c.noPesanan]||0)+1});drawBoard();drawRekap();drawTable();if(pendingFocus&&focusDeck(pendingFocus))pendingFocus="";if(!$("tabTrx").hidden)drawTrx()}
 $("gSearch").addEventListener("input",e=>{gq=e.target.value;render()});
 $("gSearch").addEventListener("keydown",e=>{if(e.key==="Escape"){gq="";e.target.value="";render()}});
-function applySide(){document.body.classList.toggle("noside",!!sideHidden);$("bSide").classList.toggle("on",!sideHidden);$("bSide").title=sideHidden?"Tampilkan rekap":"Sembunyikan rekap"}
+function applySide(){document.body.classList.toggle("noside",!!sideHidden);const t=sideHidden?"Tampilkan rekap":"Sembunyikan rekap";$("sideHide").title=t;$("sideShow").title=t}
 const toggleSide=()=>{sideHidden=!sideHidden;sv("fp-side",sideHidden);applySide()};
-$("bSide").onclick=toggleSide;$("sideHide").onclick=toggleSide;applySide();
-$("bMinAll").onclick=()=>{STATUS.forEach(s=>minim[s[0]]=true);sv("fp-min",minim);drawBoard()};
-$("bMaxAll").onclick=()=>{STATUS.forEach(s=>minim[s[0]]=false);sv("fp-min",minim);drawBoard()};
+$("sideHide").onclick=toggleSide;$("sideShow").onclick=toggleSide;applySide();
 $("tabRekap").addEventListener("click",e=>{const tr=e.target.closest("tr[data-f]");if(tr)setFilter(tr.dataset.f===flt?"":tr.dataset.f)});
 $("tabRekap").addEventListener("change",e=>{if(e.target.id==="fFilter")setFilter(e.target.value)});
 $("fbar").addEventListener("change",e=>{if(e.target.id==="bSort"){boardSort=e.target.value;sv("fp-bsort",boardSort);drawBoard()}});
-$("fbar").addEventListener("click",e=>{if(e.target.id==="fClear")setFilter("");if(e.target.id==="gClear"){gq="";$("gSearch").value="";render()}if(e.target.closest("#dnote")){const el=document.querySelector(".card[data-draft]");if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2400)}}});
+$("fbar").addEventListener("click",e=>{if(e.target.closest("#bMM")){toggleAll();return}if(e.target.id==="fClear")setFilter("");if(e.target.id==="gClear"){gq="";$("gSearch").value="";render()}if(e.target.closest("#dnote")){const el=document.querySelector(".card[data-draft]");if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2400)}}});
 
 function moveTo(id,st){const c=cards.find(x=>x.id===id);if(!c)return false;if(stOf(c)===st)return true;
  if(st==="Selesai"&&(!orderCair(c)||!orderTgl(c))){
@@ -488,12 +503,13 @@ function moveTo(id,st){const c=cards.find(x=>x.id===id);if(!c)return false;if(st
   setTimeout(()=>{openForm(id);$("fStatus").value="Selesai";updateSum();$("cairWarn").scrollIntoView({block:"center"})},60);return false}
  c.status=st;render();push({action:"upsert",card:c});return true}
 $("board").addEventListener("click",e=>{
+ const cmb=e.target.closest("button[data-a=cm]");if(cmb){const cd=cmb.closest(".card");cd&&cd.dataset.id&&toggleCard(cd.dataset.id);return}
  const dc=e.target.closest(".card[data-draft]");
  if(dc){const bb=e.target.closest("button");if(bb&&bb.dataset.a==="ddel"){if(confirm("Hapus draft ini?")){drafts=drafts.filter(x=>x.id!==dc.dataset.draft);saveDrafts();render()}}else openDraft(dc.dataset.draft);return}
  const im=e.target.closest("img.th");if(im){openLB(im.closest(".card").dataset.id);return}
  const cc=e.target.closest(".card.cmp");if(cc){openForm(cc.dataset.id);return}
  const b=e.target.closest("button");if(!b)return;const card=b.closest(".card"),col=b.closest(".col");
- if(b.dataset.a==="mm"){const st=col.dataset.st;minim[st]=!minim[st];sv("fp-min",minim);drawBoard();return}
+ if(b.dataset.a==="mm"){const st=col.dataset.st;minim[st]=!minim[st];cards.filter(c=>stOf(c)===st).forEach(c=>delete cmin[c.id]);sv("fp-min",minim);sv("fp-cmin",cmin);drawBoard();return}
  if(b.dataset.a==="add")openForm(null,col.dataset.st);
  if(b.dataset.a==="edit")openForm(card.dataset.id);
  if(b.dataset.a==="dup")openForm(card.dataset.id,null,null,null,null,true);
@@ -707,24 +723,27 @@ $("pSearch").oninput=drawPrices;
 const ymOf=t=>{const p=String(t).split(" ");return p[1]+"-"+p[0]};
 async function loadTrx(){if(!cfg.url)return;try{const j=await apiGet("trx");trxRows=j.rows;wd=j.wd;sv("fp-trx",trxRows);sv("fp-wd",wd);drawTrx()}catch(e){}}
 function trxData(){
- const mine=cards.map(c=>({sheet:month,id:c.id,tgl:c.tgl,frog:c.frog,noPesanan:c.noPesanan,nama:c.nama,platform:c.platform,total:calc(c).total,cair:nn(c.cair),tglCair:c.tglCair||""}));
+ const mine=cards.map(c=>({sheet:month,id:c.id,tgl:c.tgl,frog:c.frog,noPesanan:c.noPesanan,nama:c.nama,platform:c.platform,status:c.status,total:calc(c).total,cair:nn(c.cair),tglCair:c.tglCair||""}));
  return period==="bulan"?mine:[...trxRows.filter(r=>r.sheet!==month).map(r=>({...r,tglCair:r.tglCair||tcMap[tcKey(r.sheet,r.id)]||""})),...mine];
 }
-function trxRowHTML(r,val){
+function trxRowHTML(r,val,sh){
  const tc=r.tglCair?dmyFull(r.tglCair):"perkiraan / belum cair";
- return `<div class="tr" data-sheet="${esc(r.sheet)}" data-id="${esc(r.id)}"><div><b>${esc(r.nama)}</b><div class="n">${esc(dmyFull(r.tgl))} - ${esc(tc)}</div><div class="n">Frog ke-${esc(r.frog)} - ${esc(r.noPesanan||"tanpa no pesanan")}${period==="semua"?" · "+esc(mLabel(r.sheet)):""}</div></div><b>${rp(val)}</b></div>`}
+ return `<div class="tr" data-sheet="${esc(r.sheet)}" data-id="${esc(r.id)}"><div><b>${esc(r.nama)}</b><div class="n">${esc(dmyFull(r.tgl))} - ${esc(tc)}</div><div class="n">Frog ke-${esc(r.frog)} - ${esc(r.noPesanan||"tanpa no pesanan")}${sh&&r.status?" · "+esc(r.status):""}${period==="semua"?" · "+esc(mLabel(r.sheet)):""}</div></div><b>${rp(val)}</b></div>`}
 const byTgl=(a,b)=>String(b.tgl).localeCompare(String(a.tgl));
 const byCair=(a,b)=>String(b.tglCair||b.tgl).localeCompare(String(a.tglCair||a.tgl));
 function wdCapture(){if(wdS.open&&$("wdT")){wdS.t=$("wdT").value;wdS.n=dg($("wdN").value);wdS.k=$("wdK").value}}
 function drawTrx(fresh){
  if(!fresh)wdCapture();
  const all=trxData().filter(match),ym=month?ymOf(month):"";
- const cairL=all.filter(r=>r.cair>0).sort(byCair),hppL=all.filter(r=>r.total>0).sort(byTgl);
+ const selL=all.filter(r=>r.cair>0&&(r.status?r.status==="Selesai":!!r.tglCair)).sort(byCair),perL=all.filter(r=>r.cair>0&&r.status&&r.status!=="Selesai").sort(byTgl),hppL=all.filter(r=>r.total>0).sort(byTgl);
+ const cairL=cairF==="perkiraan"?perL:selL,tShow=cairL.reduce((a,r)=>a+r.cair,0);
  const wl=wd.filter(w=>(period==="semua"||String(w.tgl).slice(0,7)===ym)&&match(w)).sort(byTgl);
- const tc=cairL.reduce((a,r)=>a+r.cair,0),th=hppL.reduce((a,r)=>a+r.total,0),tw=wl.reduce((a,w)=>a+nn(w.nominal),0);
+ const tc=selL.reduce((a,r)=>a+r.cair,0),th=hppL.reduce((a,r)=>a+r.total,0),tw=wl.reduce((a,w)=>a+nn(w.nominal),0);
  $("tabTrx").innerHTML=`<select id="trxP"><option value="bulan"${period==="bulan"?" selected":""}>Bulan ini (${month?mLabel(month):"-"})</option><option value="semua"${period==="semua"?" selected":""}>Semua bulan</option></select>${gq.trim()?`<p class="n" style="margin:6px 0 0">Hasil dibatasi pencarian "${esc(gq.trim())}"</p>`:""}
- <h4>Data Uang Cair</h4>${cairL.map(r=>trxRowHTML(r,r.cair)).join("")||'<p class="n">Belum ada order yang cair.</p>'}
- <div class="tot"><span>Total Cair</span><b>${rp(tc)}</b></div>
+ <h4>Data Uang Cair</h4>
+ <div class="seg"><button class="b${cairF==="selesai"?"":" alt"}" data-cf="selesai">Selesai (${selL.length})</button><button class="b${cairF==="perkiraan"?"":" alt"}" data-cf="perkiraan">Perkiraan (${perL.length})</button></div>
+ ${cairL.map(r=>trxRowHTML(r,r.cair,cairF==="perkiraan")).join("")||`<p class="n">${cairF==="perkiraan"?"Belum ada perkiraan cair di deck yang belum Selesai.":"Belum ada order berstatus Selesai yang cair."}</p>`}
+ <div class="tot"><span>${cairF==="perkiraan"?"Total Perkiraan Cair":"Total Cair"}</span><b>${rp(tShow)}</b></div>${cairF==="perkiraan"?'<p class="n" style="margin:4px 0 0">Perkiraan belum dihitung di Sisa saldo.</p>':""}
  <h4>Withdraw <button class="b alt" id="wdAdd" style="padding:2px 12px;margin-left:6px" aria-label="Tambah withdraw">+</button></h4>
  <div id="wdForm" class="wdf"${wdS.open?"":" hidden"}><b class="n">${wdS.id?"Edit withdraw":"Tambah withdraw"}</b><div class="g2"><div><label class="n">Tanggal</label><input type="date" id="wdT" value="${esc(wdS.t)}"></div><div><label class="n">Nominal WD</label><input type="text" data-fmt="1" id="wdN" inputmode="numeric" value="${fmtN(wdS.n)}"></div></div><input id="wdK" placeholder="Keterangan (opsional, mis. Shopee)" value="${esc(wdS.k)}" style="margin-top:6px"><div style="margin-top:6px;text-align:right"><button class="b alt" id="wdX" style="padding:4px 10px">Batal</button> <button class="b" id="wdS" style="padding:4px 12px">${wdS.id?"Simpan perubahan":"Simpan WD"}</button></div></div>
  ${wl.map(w=>`<div class="tr nohover"><div><b>${esc(dmyFull(w.tgl))}</b><div class="n">${esc(w.ket||"Withdraw")}</div></div><span><b>${rp(w.nominal)}</b> <button class="x" data-wde="${esc(w.id)}" aria-label="Edit withdraw" title="Edit withdraw">✎</button> <button class="x" data-wd="${esc(w.id)}" aria-label="Hapus withdraw">✕</button></span></div>`).join("")||'<p class="n">Belum ada withdraw.</p>'}
@@ -736,6 +755,7 @@ function drawTrx(fresh){
 $("tabTrx").addEventListener("change",e=>{if(e.target.id==="trxP"){period=e.target.value;drawTrx();if(period==="semua")loadTrx()}});
 $("tabTrx").addEventListener("click",e=>{
  const t=e.target.closest("button")||e.target;
+ if(t.dataset.cf){cairF=t.dataset.cf;drawTrx();return}
  if(t.id==="wdAdd"){if(wdS.open&&!wdS.id)wdS.open=false;else wdS={open:true,id:"",t:new Date().toLocaleDateString("sv-SE"),n:"",k:""};drawTrx(true);if(wdS.open)$("wdN").focus();return}
  if(t.id==="wdX"){wdS.open=false;drawTrx(true);return}
  if(t.id==="wdS"){wdCapture();const n=+wdS.n,d=wdS.t;if(!d||!(n>0)){toast("Isi tanggal dan nominal withdraw");return}
