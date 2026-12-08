@@ -31,6 +31,21 @@ button{cursor:pointer}
 .warnt{background:#fbe0e0;color:#a33;font-weight:700}
 .x{border:0;background:#eef3f0;border-radius:6px;padding:2px 8px}
 .x:hover{background:#f6bcbc}
+.fsum{background:#eef6f1;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px;line-height:1.7}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
+.card.draft{border:2px dashed #e0a030;background:#fffaf0}
+.card.cmp{padding:7px 10px;cursor:pointer;gap:0}
+.card.cmp .ct h3{font-size:13.5px}
+.mm{margin-left:auto;border:0;background:#fff9;border-radius:8px;width:28px;height:28px;font-weight:800;font-size:15px;line-height:1}
+.mm:hover{background:#fff}
+#rtbl th.ac,#rtbl td.ac{position:sticky;right:0;background:#fff;box-shadow:-3px 0 4px #0001}
+#rtbl th.ac{background:#e6efe9;z-index:3}
+#rtbl tfoot td.ac{background:#eef6f1}
+#rtbl tr.editing td{background:#fffbe6}
+#rtbl tr.editing td.ac{background:#fff3c4}
+#rtbl .ri{width:auto;padding:4px 6px;font-size:12px;border-radius:6px}
+#rtbl tr.dg td{background:#eaf4ee;padding:6px 9px}
+.dgi{position:sticky;left:8px;display:inline-flex;gap:10px;align-items:center}
 .kv{font-size:12.5px;font-weight:800;color:#33443b;margin:1px 0}
 .mod{font-size:12.5px;font-weight:800;color:var(--gd);margin:2px 0}
 #logoFb{display:none;align-items:center;gap:8px}
@@ -67,6 +82,7 @@ img.th{cursor:zoom-in}
 .act button.del:hover{background:#f6bcbc}
 .add{border:2px dashed #0002;background:transparent;border-radius:10px;padding:6px;color:var(--mut);font-weight:700}
 .ghostcard{position:fixed;z-index:99;pointer-events:none;width:250px;box-shadow:0 10px 26px #0004}
+.item{border:1px solid var(--ln);border-radius:12px;padding:6px 10px 10px;margin-top:8px;background:#fafcfb}
 /* sidebar */
 .side{width:440px;flex:none;position:sticky;top:12px;max-height:calc(100vh - 24px);background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 6px #0002}
 .tabs{display:flex;background:#e6efe9}
@@ -157,14 +173,14 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
 
 <section class="rec">
  <div class="rh"><b id="recT">Rekap data (sama seperti sheet, hanya dibaca)</b>
-  <span><select id="sortSel" style="width:auto;padding:4px 8px;margin-right:6px" aria-label="Urutkan tabel"><option value="">Urutkan: sesuai sheet</option><option value="tglD">Tanggal: terbaru</option><option value="tglA">Tanggal: terlama</option><option value="frogD">Frog: terbesar</option><option value="frogA">Frog: terkecil</option><option value="nama">Nama A-Z</option></select><button class="b alt" id="zOut" style="padding:3px 12px">−</button> <button class="b alt" id="zIn" style="padding:3px 12px">+</button> <span class="n">zoom tabel</span></span></div>
+  <span><button class="b" id="recAdd" style="padding:3px 12px;margin-right:6px" title="Tambah order baru">+ Order</button><select id="sortSel" style="width:auto;padding:4px 8px;margin-right:6px" aria-label="Urutkan tabel"><option value="">Urutkan: sesuai sheet</option><option value="tglD">Tanggal: terbaru</option><option value="tglA">Tanggal: terlama</option><option value="frogD">Frog: terbesar</option><option value="frogA">Frog: terkecil</option><option value="nama">Nama A-Z</option></select><button class="b alt" id="zOut" style="padding:3px 12px">−</button> <button class="b alt" id="zIn" style="padding:3px 12px">+</button> <span class="n">zoom tabel</span></span></div>
  <div class="rw"><table id="rtbl"></table></div>
 </section>
 
 <div class="modal" id="mCfg"><div class="box">
  <b>Pengaturan koneksi Sheet</b>
  <label>URL Web App (Apps Script)</label><input id="cUrl" placeholder="https://script.google.com/macros/s/.../exec">
- <label>Kata rahasia (sama dengan SECRET di script)</label><input id="cKey" type="password">
+ <label>Password</label><input id="cKey" type="password" placeholder="Password" autocomplete="current-password">
  <div class="foot"><span></span><span><button class="b alt" id="cCancel">Batal</button> <button class="b" id="cSave">Simpan &amp; sambungkan</button></span></div>
 </div></div>
 
@@ -185,31 +201,21 @@ summary{cursor:pointer;font-weight:700;color:var(--gd)}
   <div><label>Status <i>*</i></label><select id="fStatus"></select></div>
  </div>
  <label>Nama <i>*</i></label><input id="fNama" maxlength="100">
- <label>No pesanan</label><input id="fNo" placeholder="Nomor pesanan dari marketplace">
+ <label>No pesanan (jadi ID order) <i>*</i></label><input id="fNo" placeholder="Nomor pesanan dari marketplace" autocomplete="off"><div class="warn" id="noWarn" hidden></div>
  <label>Platform <i>*</i></label><div class="pfs" id="plat"></div><input type="hidden" id="fPlat">
- <label>Desain <i>*</i></label><textarea id="fDesain" rows="3" placeholder="Deskripsi desain, nama custom, dll"></textarea>
- <div class="g2">
-  <div><label>Produk <i>*</i></label><select id="fKartu"></select></div>
-  <div><label>Finishing <i>*</i></label><select id="fFin"></select></div>
- </div>
- <div class="g2">
-  <div><label>Pcs</label><input type="number" id="fPcs" min="1" value="1" inputmode="numeric"></div>
-  <div><label>Modal satuan (otomatis)</label><input type="number" id="fModal" inputmode="numeric"></div>
+ <label>Item pesanan <i>*</i> <span class="n">(satu no pesanan boleh banyak produk / finishing)</span></label>
+ <div id="items"></div>
+ <button type="button" class="b alt" id="addItem" style="margin-top:8px;width:100%">+ Tambah item (produk / finishing lain)</button>
+ <div class="g3" style="margin-top:6px">
   <div><label>Total Modal (otomatis)</label><input id="fTotal" readonly style="background:#eef6f1"></div>
-  <div><label>Jual Frog (otomatis)</label><input type="number" id="fJual" inputmode="numeric"></div>
-  <div><label>Cair</label><input type="number" id="fCair" inputmode="numeric"></div>
-  <div><label>UNTUNG (Cair − Total Modal)</label><input id="fUntung" readonly style="background:#eef6f1"></div>
+  <div><label>Cair (total order)</label><input type="number" id="fCair" inputmode="numeric"></div>
+  <div><label>UNTUNG</label><input id="fUntung" readonly style="background:#eef6f1"></div>
  </div>
  <div class="warn" id="cairWarn" hidden></div>
  <label>Thumbnail desain (Ctrl+V untuk tempel gambar)</label>
  <div class="prev"><div class="th" id="fTh">Tanpa</div><div style="flex:1"><input type="file" id="fFile" accept="image/*"><button class="b alt" id="fClr" style="margin-top:6px;padding:4px 10px">Hapus gambar</button></div></div>
  <div class="sum" id="sum"></div>
  <details><summary>Data tambahan (opsional)</summary>
-  <div class="g2">
-   <div><label>Variasi</label><input id="fVar"></div>
-   
-   
-  </div>
   <label>Label / catatan</label><textarea id="fCat" rows="2"></textarea>
  </details>
  <div class="foot"><button class="b alt" id="mDel" style="color:#b33">Hapus</button><span><button class="b alt" id="mCancel">Batal</button> <button class="b" id="mSave">Simpan</button></span></div>
@@ -225,15 +231,15 @@ const rp=n=>(n<0?"-":"")+"Rp"+Math.abs(Number(n)||0).toLocaleString("id-ID");
 const nf=n=>Number(n||0).toLocaleString("id-ID");
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast("Penyimpanan browser penuh")}};
-let cfg=ld("fp-cfg",{}),month=ld("fp-month",""),months=ld("fp-months",[]),cards=ld("fp-cards:"+ld("fp-month",""),[]),pricesRaw=ld("fp-prices",[]),prices=[],Q=ld("fp-q",[]),flt="",bigCache={},period="bulan",trxRows=ld("fp-trx",[]),wd=ld("fp-wd",[]),pendingFocus="",sortBy="",ocount={};
+let cfg=ld("fp-cfg",{}),month=ld("fp-month",""),months=ld("fp-months",[]),cards=ld("fp-cards:"+ld("fp-month",""),[]),pricesRaw=ld("fp-prices",[]),prices=[],Q=ld("fp-q",[]),flt="",bigCache={},period="bulan",trxRows=ld("fp-trx",[]),wd=ld("fp-wd",[]),pendingFocus="",sortBy=ld("fp-sort","tglD"),ocount={},minim=ld("fp-min",{}),drafts=ld("fp-drafts",[]),formOpen=false,curDraft="",formSnap="";
 /* Nama finishing baru: Emboss = 3D, 3D Image = 3D Auto, 1 Sisi = 1s, 2 Sisi = 2s */
 const STD3D=["3D Auto 1s","3D Auto 2s"];
 function ren(n){return String(n??"").replace(/\bEmboss\b/gi,"3D").replace(/3D[\s-]*Image/gi,"3D Auto").replace(/\b([12])\s*sisi\b/gi,"$1s").replace(/\s+/g," ").trim()}
 /* Baris "PVC-3D-Image/Glossy" di sheet jadi dua pilihan finishing dengan harga yang sama */
-function expand(list){const o=[];list.forEach(p=>{
+function expand(list){const o=[],autos=[];list.forEach(p=>{
  if(/3d-?image\s*\/\s*glossy/i.test(p.kategori)){["PVC - Glossy","PVC - 3D Auto"].forEach(k=>o.push({...p,kategori:k}))}
  else if(/^pvc\s*doff$/i.test(p.kategori))o.push({...p,kategori:"PVC - Doff"});
- else o.push({...p,kategori:ren(p.kategori)})});return o}
+ else{const kn=ren(p.kategori);o.push({...p,kategori:kn});const g=/^Glossy ([12])s$/i.exec(kn);if(g)autos.push({...p,kategori:"3D Auto "+g[1]+"s"})}});return o.concat(autos)}
 prices=expand(pricesRaw);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
@@ -282,20 +288,45 @@ function cardHTML(c){
  const meta=[c.frog!==""&&c.frog!=null?"Frog ke-"+c.frog:"",(c.pcs||1)+" pcs",c.variasi].filter(Boolean).join(" · ");
  const tags=[c.platform,dmy(c.tgl),c.noPesanan?"#"+String(c.noPesanan).slice(-6):"",nn(c.cair)?"Cair "+rp(c.cair):"",c.noPesanan&&ocount[c.noPesanan]>1?ocount[c.noPesanan]+" item":""].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
  return `<div class="card" data-id="${c.id}" draggable="true">${c.thumb?`<img class="th" src="${c.thumb}" alt="Lihat desain" draggable="false">`:`<div class="th">Tanpa</div>`}
- <div class="ct"><h3>${esc(c.nama)}</h3><div class="kv">${esc([c.kartu,ren(c.finishing||"")].filter(Boolean).join(" - "))}</div><div class="mod">${moneyLine(c)}</div><div class="meta">${esc(meta)}</div><p class="ds">${esc(c.desain)}</p><div class="tags">${tags}${stOf(c)==="Selesai"&&!nn(c.cair)?'<span class="tag warnt">Cair belum diisi</span>':""}</div>
- <div class="act"><button data-a="prev" aria-label="Status sebelumnya">◀</button><button data-a="next" aria-label="Status berikutnya">▶</button><button data-a="edit">Ubah</button><button data-a="dup" title="Duplikat untuk varian lain">Duplikat</button><button data-a="del" class="del">Hapus</button></div></div></div>`;
+ <div class="ct"><h3>${esc(c.nama)}</h3><div class="kv">${esc([c.kartu,ren(c.finishing||"")].filter(Boolean).join(" - "))}</div><div class="mod">${moneyLine(c)}</div><div class="meta">${esc(meta)}</div><p class="ds">${esc(c.desain)}</p><div class="tags">${tags}${stOf(c)==="Selesai"&&!orderCair(c)?'<span class="tag warnt">Cair belum diisi</span>':""}</div>
+ <div class="act"><button data-a="prev" aria-label="Status sebelumnya">◀</button><button data-a="next" aria-label="Status berikutnya">▶</button><button data-a="edit">Ubah</button><button data-a="dup" title="Tambah item (produk/finishing lain) di no pesanan ini">+ Item</button><button data-a="del" class="del">Hapus</button></div></div></div>`;
 }
+const visDrafts=()=>drafts.filter(d=>d.sheet===month&&(flt===""||fk(d)===flt));
+const fi=x=>x.items&&x.items[0]?x.items[0]:x;
+function compactHTML(c,dr){
+ const fr=c.frog?"Frog ke-"+c.frog:"",kv=[fi(c).kartu,ren(fi(c).finishing||"")].filter(Boolean).join(" - ");
+ return `<div class="card cmp${dr?" draft":""}" ${dr?`data-draft="${c.id}" draggable="false"`:`data-id="${c.id}" draggable="true"`}><div class="ct"><div class="meta"><b>${esc(fr)}</b>${fr&&c.platform?" · ":""}${esc(c.platform||"")}${dr?' <span class="tag warnt">Draft</span>':""}</div><h3>${esc(c.nama||"(belum ada nama)")}</h3><div class="kv">${esc(kv||"-")}</div></div></div>`}
+function draftHTML(d){
+ const it=fi(d),kv=[it.kartu,ren(it.finishing||"")].filter(Boolean).join(" - "),meta=[d.frog?"Frog ke-"+d.frog:"",d.platform,d.items&&d.items.length>1?d.items.length+" item":""].filter(Boolean).join(" · ");
+ return `<div class="card draft" data-draft="${d.id}" draggable="false">${d.thumb?`<img class="th" src="${d.thumb}" alt="" draggable="false">`:`<div class="th">Draft</div>`}<div class="ct"><h3>${esc(d.nama||"(belum ada nama)")} <span class="tag warnt">Draft</span></h3><div class="kv">${esc(kv||"belum pilih produk")}</div><div class="meta">${esc(meta)}</div><p class="ds">${esc(it.desain)}</p><div class="act"><button data-a="dcont">Lanjutkan</button><button data-a="ddel" class="del">Hapus</button></div></div></div>`}
 function drawBoard(){
  const v=vis();
- $("fbar").innerHTML=flt!==""?`<span class="chip ok">Filter: ${frogName(flt)}</span><button class="b alt" id="fClear" style="padding:3px 10px">Tampilkan semua ✕</button>`:"";
+ const dl=visDrafts();
+ $("fbar").innerHTML=(flt!==""?`<span class="chip ok">Filter: ${frogName(flt)}</span><button class="b alt" id="fClear" style="padding:3px 10px">Tampilkan semua ✕</button>`:"")+(dl.length?`<span class="chip err" id="dnote" style="cursor:pointer">⚠ ${dl.length} deck Draft belum diselesaikan</span>`:"");
  $("board").innerHTML=STATUS.map(([st,bg,pill])=>{
-  const cs=v.filter(c=>stOf(c)===st);
-  return `<section class="col" data-st="${st}" style="background:${bg}"><div class="ch"><span class="pill" style="background:${pill}">${st}</span><span class="n">${cs.length}</span></div>
-  <div class="cards">${cs.map(cardHTML).join("")}</div><button class="add" data-a="add">+ Order baru</button></section>`}).join("");
+  const cs=v.filter(c=>stOf(c)===st),mn=!!minim[st],ds=st===STATUS[0][0]?dl:[];
+  const body=ds.map(d=>mn?compactHTML(d,true):draftHTML(d)).join("")+cs.map(c=>mn?compactHTML(c):cardHTML(c)).join("");
+  return `<section class="col" data-st="${st}" style="background:${bg}"><div class="ch"><span class="pill" style="background:${pill}">${st}</span><span class="n">${cs.length+ds.length}</span><button class="mm" data-a="mm" title="${mn?"Maximize":"Minimize"}" aria-label="${mn?"Maximize":"Minimize"} ${st}">${mn?"▢":"−"}</button></div>
+  <div class="cards">${body}</div><button class="add" data-a="add">+ Order baru</button></section>`}).join("");
 }
 /* ---- rekap sidebar ---- */
 function rowHTML(label,a,attr,cls){return `<tr ${attr||""} class="${cls||""}"><td>${label}</td><td>${a.pcs}</td><td>${nf(a.jual)}</td><td>${nf(a.total)}</td><td class="${a.untung<0?"neg":""}">${nf(a.untung)}</td></tr>`}
 const THEAD=l=>`<thead><tr><th>${l}</th><th>Pcs</th><th>Jual Frog</th><th>Total Modal</th><th>Untung</th></tr></thead>`;
+function frogData(){
+ const m=new Map();let skip=0;
+ cards.filter(c=>fk(c)===flt).forEach(c=>{
+  if(c.status==="Cancel sistem"){skip++;return}
+  const k=c.kartu||"(tanpa produk)",f=ren(c.finishing||""),key=k+"|"+f,e=m.get(key)||{k,f,n:0};e.n+=(+c.pcs||1);m.set(key,e)});
+ const lines=[...m.values()].sort((a,b)=>a.k.localeCompare(b.k)||a.f.localeCompare(b.f)).map(e=>`${e.n} ${e.k}${e.f&&e.f!=="None"?"-"+e.f:""}`);
+ return{lines,skip}
+}
+function frogSummary(){
+ if(flt==="")return"";
+ const{lines,skip}=frogData();
+ return `<div class="fsum"><div class="fh"><b>Kartu-varian ${frogName(flt)}</b><button class="b" id="fCopy" style="padding:4px 14px">Salin</button></div>${lines.length?lines.map(l=>`<div>${esc(l)}</div>`).join(""):'<div class="n">Belum ada order.</div>'}${skip?`<div class="n" style="margin-top:4px">Tidak termasuk ${skip} order Cancel sistem.</div>`:""}</div>`
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}toast("Disalin ke clipboard")}
+$("tabRekap").addEventListener("click",e=>{if(e.target.id==="fCopy"){const l=frogData().lines;copyText(frogName(flt)+"\n"+l.join("\n"))}});
 function prodList(){const m={};cards.forEach(c=>{const k=c.kartu||"(tanpa produk)";m[k]=(m[k]||0)+(+c.pcs||1)});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return e.length?e.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${String(v).padStart(2,"0")}</td></tr>`).join(""):'<tr><td colspan="2" class="n">Belum ada data</td></tr>'}
 function drawRekap(){
  const keys=[...new Set(cards.map(fk))].sort((a,b)=>a-b);
@@ -305,7 +336,7 @@ function drawRekap(){
  const names=[...PLATS.map(p=>p[0])];cards.forEach(c=>{const p=c.platform||"(tanpa platform)";if(!names.includes(p))names.push(p)});
  const platRows=names.map(p=>{const l=cards.filter(c=>(c.platform||"(tanpa platform)")===p);return l.length?rowHTML(esc(p),agg(l)):""}).join("");
  $("tabRekap").innerHTML=`<label class="n" for="fFilter">Filter Frog (deck dan tabel rekap)</label>
- <select id="fFilter"><option value="">Semua Frog</option>${keys.map(k=>`<option value="${k}"${k===flt?" selected":""}>${frogName(k)}</option>`).join("")}</select>
+ <select id="fFilter"><option value="">Semua Frog</option>${keys.map(k=>`<option value="${k}"${k===flt?" selected":""}>${frogName(k)}</option>`).join("")}</select>${frogSummary()}
  <h4>Jumlah per Frog <span class="n">(ketuk baris untuk memfilter)</span></h4>
  <table class="st">${THEAD("Frog")}<tbody>${frogRows||'<tr><td colspan="5" class="n">Belum ada data</td></tr>'}</tbody></table>
  <h4>Total semua Frog</h4>
@@ -317,34 +348,104 @@ function drawRekap(){
  <p class="n" style="margin-top:10px">UNTUNG = Cair − Total Modal. Order yang belum cair dihitung minus sementara. Rekap ini mencakup semua Frog di bulan yang dipilih.</p>`;
 }
 /* ---- tabel rekap seperti sheet ---- */
-const COLS=["TGL","Frog ke -","Nama","no pesanan","pcs","Variasi","desain","Kartu","Finishing","label/catatan","Modal satuan","Platform","Status","Total Modal","Jual Frog","Cair","UNTUNG","ID"];
+const COLS=["TGL","Frog ke -","Platform","no pesanan","Nama","pcs","Kartu","Finishing","Variasi","desain","label/catatan","Status","Modal satuan","Total Modal","Jual Frog","Cair","UNTUNG"];
+const NC=COLS.length+1;
+let editRowId="",rowDraft=null;
+const isDt=t=>/^\d{4}-\d\d-\d\d$/.test(t);
+function dayLabel(t){if(!isDt(t))return"Tanpa tanggal";const d=new Date(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10));return d.toLocaleDateString("id-ID",{weekday:"long"})+", "+dmyFull(t)}
+function selOpts(list,cur,ph){const l=list.slice();if(cur&&!l.includes(cur))l.push(cur);return `<option value="">${ph}</option>`+l.map(o=>`<option${o===cur?" selected":""}>${esc(o)}</option>`).join("")}
+function rowView(c){
+ const x=calc(c),mon=v=>v===""||v==null?"":rp(v),td=(v,k)=>`<td${k?` class="${k}"`:""}>${v}</td>`;
+ return "<tr>"+td(esc(dmyFull(c.tgl)))+td(esc(c.frog))+td(esc(c.platform))+td(esc(c.noPesanan))+td(esc(c.nama))+td(esc(c.pcs||1),"num")+td(esc(c.kartu))+td(esc(c.finishing))+td(esc(c.variasi))+td(esc(c.desain),"desc")+td(esc(c.catatan))+td(esc(c.status))+td(mon(c.modal),"num")+td(rp(x.total),"num")+td(mon(c.jual),"num")+td(mon(c.cair),"num")+td(rp(x.untung),"num")+`<td class="ac"><button class="x" data-re="${esc(c.id)}" title="Edit baris ini">✎ Edit</button></td></tr>`}
+function rowEdit(){
+ const d=rowDraft,n=nn(d.pcs)||1,total=nn(d.modal)*n;
+ const inp=(f,t,w)=>`<input class="ri" data-f="${f}" type="${t}" value="${esc(d[f]??"")}" style="min-width:${w}px">`;
+ const stl=STATUS.map(x=>x[0]);if(d.status&&!stl.includes(d.status))stl.push(d.status);
+ return `<tr class="editing" data-id="${esc(d.id)}">`
+ +`<td>${inp("tgl","date",125)}</td><td>${inp("frog","number",60)}</td>`
+ +`<td><select class="ri" data-f="platform" style="min-width:130px">${selOpts(PLATS.map(p=>p[0]),d.platform,"Platform")}</select></td>`
+ +`<td>${inp("noPesanan","text",120).replace("<input","<input readonly title='No pesanan = ID, ubah lewat form Ubah'")}</td><td>${inp("nama","text",130)}</td><td>${inp("pcs","number",56)}</td>`
+ +`<td><select class="ri" data-f="kartu" style="min-width:120px">${selOpts(uniq(prices.map(p=>norm(p.variasi))),d.kartu,"Produk")}</select></td>`
+ +`<td><select class="ri" data-f="finishing" style="min-width:110px">${selOpts(finList(d.kartu||""),d.finishing,"Finishing")}</select></td>`
+ +`<td>${inp("variasi","text",110)}</td><td><textarea class="ri" data-f="desain" rows="2" style="min-width:200px">${esc(d.desain)}</textarea></td><td>${inp("catatan","text",110)}</td>`
+ +`<td><select class="ri" data-f="status">${stl.map(x=>`<option${x===d.status?" selected":""}>${esc(x)}</option>`).join("")}</select></td>`
+ +`<td>${inp("modal","number",90)}</td><td class="num" id="rtTot">${rp(total)}</td><td>${inp("jual","number",100)}</td><td>${inp("cair","number",100)}</td><td class="num" id="rtUnt">${rp(nn(d.cair)-total)}</td>`
+ +`<td class="ac"><button class="b" data-rs="1" style="padding:3px 12px">Simpan</button> <button class="x" data-rc="1">Batal</button></td></tr>`}
 function drawTable(){
- const v=sortRows(vis()),mon=x=>x===""||x==null?"":rp(x),td=(x,c)=>`<td${c?` class="${c}"`:""}>${x}</td>`;
- const rows=v.map(c=>{const x=calc(c);return "<tr>"+td(esc(dmyFull(c.tgl)))+td(esc(c.frog))+td(esc(c.nama))+td(esc(c.noPesanan))+td(esc(c.pcs||1),"num")+td(esc(c.variasi))+td(esc(c.desain),"desc")+td(esc(c.kartu))+td(esc(c.finishing))+td(esc(c.catatan))+td(mon(c.modal),"num")+td(esc(c.platform))+td(esc(c.status))+td(rp(x.total),"num")+td(mon(c.jual),"num")+td(mon(c.cair),"num")+td(rp(x.untung),"num")+td(esc(c.id))+"</tr>"}).join("");
+ if(editRowId&&!cards.some(c=>c.id===editRowId)){editRowId="";rowDraft=null}
+ const sl={"":"sesuai sheet",tglD:"per tanggal order",tglA:"per tanggal order",frogD:"per Frog",frogA:"per Frog",nama:"per nama"}[sortBy]||"";
+ $("recT").textContent="Rekap data "+(month?mLabel(month):"")+" ("+sl+")";
+ const v=sortRows(vis()),grp=false,dk=c=>isDt(c.tgl)?c.tgl:"";
+ let html="",last=null;
+ v.forEach(c=>{
+  if(grp&&dk(c)!==last){last=dk(c);const l=v.filter(x=>dk(x)===last),a=agg(l);
+   html+=`<tr class="dg"><td colspan="${NC}"><div class="dgi"><b>${esc(dayLabel(last))}</b><span class="n">${l.length} order · ${a.pcs} pcs · Jual ${rp(a.jual)} · Modal ${rp(a.total)}</span>${last?`<button class="x" data-adddate="${last}" title="Tambah order di tanggal ini">+</button>`:""}</div></td></tr>`}
+  html+=c.id===editRowId?rowEdit():rowView(c)});
  const a=agg(v);
- $("rtbl").innerHTML=`<thead><tr>${COLS.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="18" class="n">Belum ada data</td></tr>`}</tbody>
- <tfoot><tr><td colspan="4">TOTAL${flt!==""?" "+frogName(flt):""}</td><td class="num">${nf(a.pcs)}</td><td colspan="8"></td><td class="num">${rp(a.total)}</td><td class="num">${rp(a.jual)}</td><td class="num">${rp(a.cair)}</td><td class="num">${rp(a.untung)}</td><td></td></tr></tfoot>`;
+ $("rtbl").innerHTML=`<thead><tr>${COLS.map(h=>`<th>${h}</th>`).join("")}<th class="ac">Aksi</th></tr></thead><tbody>${html||`<tr><td colspan="${NC}" class="n">Belum ada data</td></tr>`}</tbody>
+ <tfoot><tr><td colspan="5">TOTAL${flt!==""?" "+frogName(flt):""}</td><td class="num">${nf(a.pcs)}</td><td colspan="7"></td><td class="num">${rp(a.total)}</td><td class="num">${rp(a.jual)}</td><td class="num">${rp(a.cair)}</td><td class="num">${rp(a.untung)}</td><td class="ac"></td></tr></tfoot>`;
 }
+function startRowEdit(id){
+ const c=cards.find(x=>x.id===id);if(!c)return;
+ const p0=find(c.kartu,c.finishing),p=p0&&p0.jual>0?p0:null,n=nn(c.pcs)||1;
+ editRowId=id;rowDraft={...c,finishing:ren(c.finishing||""),tm:c.modal!==""&&(!p||+c.modal!==p.hpp),tj:c.jual!==""&&(!p||+c.jual!==p.jual*n)};
+ drawTable();const tr=$("rtbl").querySelector("tr.editing");tr&&tr.scrollIntoView({block:"nearest",inline:"nearest"})}
+function rowSums(){const d=rowDraft,n=nn(d.pcs)||1,tot=nn(d.modal)*n;$("rtTot").textContent=rp(tot);$("rtUnt").textContent=rp(nn(d.cair)-tot)}
+function rowAuto(){
+ const d=rowDraft,p0=find(d.kartu,d.finishing),p=p0&&p0.jual>0?p0:null,n=nn(d.pcs)||1,tr=$("rtbl").querySelector("tr.editing");
+ if(p&&tr){if(!d.tm){d.modal=p.hpp||"";tr.querySelector('[data-f="modal"]').value=d.modal}if(!d.tj){d.jual=p.jual*n;tr.querySelector('[data-f="jual"]').value=d.jual}}
+ rowSums()}
+function rowInput(e){
+ const t=e.target;if(!editRowId||!rowDraft||!t.classList||!t.classList.contains("ri"))return;
+ const f=t.dataset.f,d=rowDraft;d[f]=t.value;
+ if(f==="modal")d.tm=true;if(f==="jual")d.tj=true;
+ if(f==="kartu"){d.finishing="";d.tm=d.tj=false;drawTable();return}
+ if(f==="finishing"){d.tm=d.tj=false;rowAuto();return}
+ if(f==="pcs"){d.tj=false;rowAuto();return}
+ if(f==="modal"||f==="jual"||f==="cair")rowSums()}
+function rowSave(){
+ const d=rowDraft,c=cards.find(x=>x.id===d.id);if(!c){editRowId="";rowDraft=null;drawTable();return}
+ const miss=[["tgl","TGL"],["frog","Frog"],["nama","Nama"],["platform","Platform"],["kartu","Produk"],["finishing","Finishing"]].filter(([k])=>!String(d[k]??"").trim());
+ if(miss.length){toast("Lengkapi dulu: "+miss.map(m=>m[1]).join(", "));return}
+ if(d.status==="Selesai"&&String(d.cair??"")===""&&!(orderCair(c)-nn(c.cair)>0)&&!confirm("Status Selesai tapi nominal Cair belum diisi.\n\nOK = simpan tanpa Cair\nBatal = kembali dan isi Cair"))return;
+ const nv=x=>String(x??"")===""?"":+x,tx=x=>String(x??"").trim();
+ Object.assign(c,{tgl:d.tgl,frog:+d.frog,platform:tx(d.platform),noPesanan:tx(d.noPesanan),nama:tx(d.nama),pcs:+d.pcs||1,kartu:d.kartu,finishing:d.finishing,variasi:tx(d.variasi),desain:tx(d.desain),catatan:tx(d.catatan),status:d.status,modal:nv(d.modal),jual:nv(d.jual),cair:nv(d.cair)});
+ editRowId="";rowDraft=null;render();push({action:"upsert",card:c});
+ if(c.status==="Selesai"&&!nn(c.cair))toast("Status Selesai: nominal Cair belum diisi")}
+const rt=$("rtbl");
+rt.addEventListener("input",rowInput);rt.addEventListener("change",rowInput);
+rt.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.re){if(editRowId&&editRowId!==b.dataset.re){toast("Simpan atau batalkan dulu baris yang sedang diedit");return}startRowEdit(b.dataset.re);return}
+ if(b.dataset.rs){rowSave();return}
+ if(b.dataset.rc){editRowId="";rowDraft=null;drawTable();return}
+ if(b.dataset.adddate!==undefined)openForm(null,STATUS[0][0],null,b.dataset.adddate)});
+rt.addEventListener("keydown",e=>{if(!editRowId)return;if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();rowSave()}else if(e.key==="Escape"){editRowId="";rowDraft=null;drawTable()}});
+$("recAdd").onclick=()=>openForm();
 function sortRows(l){if(!sortBy)return l;const a=l.slice(),f=c=>+c.frog||0,d=c=>String(c.tgl||"");
  const cmp={tglD:(x,y)=>d(y).localeCompare(d(x))||f(y)-f(x),tglA:(x,y)=>d(x).localeCompare(d(y))||f(x)-f(y),frogD:(x,y)=>f(y)-f(x)||d(y).localeCompare(d(x)),frogA:(x,y)=>f(x)-f(y)||d(x).localeCompare(d(y)),nama:(x,y)=>String(x.nama).localeCompare(String(y.nama),"id")}[sortBy];
  return cmp?a.sort(cmp):l}
-$("sortSel").onchange=e=>{sortBy=e.target.value;drawTable()};
+$("sortSel").value=sortBy;$("sortSel").onchange=e=>{sortBy=e.target.value;sv("fp-sort",sortBy);drawTable()};
 let tz=12;
 function zoomT(d){tz=Math.min(22,Math.max(9,tz+d));$("rtbl").style.fontSize=tz+"px"}
 $("zIn").onclick=()=>zoomT(1);$("zOut").onclick=()=>zoomT(-1);
-function render(){ocount={};cards.forEach(c=>{if(c.noPesanan)ocount[c.noPesanan]=(ocount[c.noPesanan]||0)+1});drawBoard();drawRekap();drawTable();$("recT").textContent="Rekap data "+(month?mLabel(month):"")+" (sama seperti sheet, hanya dibaca)";if(pendingFocus&&focusDeck(pendingFocus))pendingFocus="";if(!$("tabTrx").hidden)drawTrx()}
+function render(){ocount={};cards.forEach(c=>{if(c.noPesanan)ocount[c.noPesanan]=(ocount[c.noPesanan]||0)+1});drawBoard();drawRekap();drawTable();if(pendingFocus&&focusDeck(pendingFocus))pendingFocus="";if(!$("tabTrx").hidden)drawTrx()}
 $("tabRekap").addEventListener("click",e=>{const tr=e.target.closest("tr[data-f]");if(tr)setFilter(tr.dataset.f===flt?"":tr.dataset.f)});
 $("tabRekap").addEventListener("change",e=>{if(e.target.id==="fFilter")setFilter(e.target.value)});
-$("fbar").addEventListener("click",e=>{if(e.target.id==="fClear")setFilter("")});
+$("fbar").addEventListener("click",e=>{if(e.target.id==="fClear")setFilter("");if(e.target.closest("#dnote")){const el=document.querySelector(".card[data-draft]");if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2400)}}});
 
 function moveTo(id,st){const c=cards.find(x=>x.id===id);if(!c||stOf(c)===st)return;c.status=st;render();push({action:"upsert",card:c});
- if(st==="Selesai"&&!nn(c.cair)){toast("Status Selesai: isi nominal Cair dulu");setTimeout(()=>{openForm(id);$("cairWarn").scrollIntoView({block:"center"})},60)}}
+ if(st==="Selesai"&&!orderCair(c)){toast("Status Selesai: isi nominal Cair dulu");setTimeout(()=>{openForm(id);$("cairWarn").scrollIntoView({block:"center"})},60)}}
 $("board").addEventListener("click",e=>{
+ const dc=e.target.closest(".card[data-draft]");
+ if(dc){const bb=e.target.closest("button");if(bb&&bb.dataset.a==="ddel"){if(confirm("Hapus draft ini?")){drafts=drafts.filter(x=>x.id!==dc.dataset.draft);saveDrafts();render()}}else openDraft(dc.dataset.draft);return}
  const im=e.target.closest("img.th");if(im){openLB(im.closest(".card").dataset.id);return}
+ const cc=e.target.closest(".card.cmp");if(cc){openForm(cc.dataset.id);return}
  const b=e.target.closest("button");if(!b)return;const card=b.closest(".card"),col=b.closest(".col");
+ if(b.dataset.a==="mm"){const st=col.dataset.st;minim[st]=!minim[st];sv("fp-min",minim);drawBoard();return}
  if(b.dataset.a==="add")openForm(null,col.dataset.st);
  if(b.dataset.a==="edit")openForm(card.dataset.id);
- if(b.dataset.a==="dup"){const c=cards.find(x=>x.id===card.dataset.id);if(c)openForm(null,stOf(c),{tgl:c.tgl,frog:c.frog,nama:c.nama,noPesanan:c.noPesanan,platform:c.platform,desain:c.desain,status:c.status,pcs:1,variasi:"",catatan:"",kartu:"",finishing:"",modal:"",jual:"",cair:"",thumb:c.thumb})}
+ if(b.dataset.a==="dup")openForm(card.dataset.id,null,null,null,null,true);
  if(b.dataset.a==="del"){const c=cards.find(x=>x.id===card.dataset.id);if(c&&confirm(`Hapus order "${c.nama}" juga dari sheet?`)){cards=cards.filter(x=>x.id!==c.id);render();push({action:"delete",id:c.id})}}
  if(b.dataset.a==="prev"||b.dataset.a==="next"){const c=cards.find(x=>x.id===card.dataset.id),i=STATUS.findIndex(s=>s[0]===stOf(c))+(b.dataset.a==="next"?1:-1);if(STATUS[i])moveTo(c.id,STATUS[i][0])}
 });
@@ -355,7 +456,7 @@ $("board").addEventListener("dragover",e=>{const c=e.target.closest(".col");if(c
 $("board").addEventListener("drop",e=>{const c=e.target.closest(".col");if(c&&dragId){e.preventDefault();moveTo(dragId,c.dataset.st)}});
 let T=null;
 $("board").addEventListener("pointerdown",e=>{
- if(e.pointerType==="mouse")return;const card=e.target.closest(".card");if(!card||e.target.closest("button"))return;
+ if(e.pointerType==="mouse")return;const card=e.target.closest(".card");if(!card||card.dataset.draft||e.target.closest("button"))return;
  T={card,x:e.clientX,y:e.clientY,on:false};
  T.tm=setTimeout(()=>{T.on=true;card.classList.add("drag");const g=card.cloneNode(true);g.className="card ghostcard";g.style.left=T.x-125+"px";g.style.top=T.y-30+"px";document.body.appendChild(g);T.g=g;navigator.vibrate&&navigator.vibrate(15)},350)});
 document.addEventListener("pointermove",e=>{
@@ -386,55 +487,147 @@ function fill(sel,list,cur,ph){const l=list.slice();if(cur&&!l.includes(cur))l.p
 function finList(k){let l=k?uniq(prices.filter(p=>kk(norm(p.variasi))===kk(k)).map(p=>p.kategori)):uniq(prices.map(p=>p.kategori));
  if(k&&l.length&&!l.every(x=>x==="None"||/^pvc/i.test(x)))STD3D.forEach(x=>{if(!l.includes(x))l.push(x)});
  if(!l.includes("None"))l.push("None");return l}
-function refreshFin(){const k=$("fKartu").value,l=finList(k),cur=$("fFin").value;fill($("fFin"),l,l.includes(cur)?cur:"","Pilih finishing")}
 function drawPlat(){const cur=$("fPlat").value,l=PLATS.slice();if(cur&&!l.some(p=>p[0]===cur))l.push([cur,"#eef3f0"]);
  $("plat").innerHTML=l.map(([n,c])=>`<button type="button" class="pf${n===cur?" on":""}" data-v="${esc(n)}" style="--pc:${c}">${esc(n)}</button>`).join("")}
 $("plat").addEventListener("click",e=>{const b=e.target.closest(".pf");if(!b)return;$("fPlat").value=b.dataset.v;drawPlat()});
-let editId=null,thumb="",bigImg="",bigNew=false,touched={};
+let editId=null,thumb="",bigImg="",bigNew=false,fitems=[],origRows=[];
 $("fStatus").innerHTML=STATUS.map(s=>`<option>${s[0]}</option>`).join("");
-function auto(){
- const p0=find($("fKartu").value,$("fFin").value),p=p0&&p0.jual>0?p0:null,n=+$("fPcs").value||1;
- if(p){if(!touched.modal)$("fModal").value=p.hpp||"";if(!touched.jual)$("fJual").value=p.jual*n}
- const tot=(+$("fModal").value||0)*n,cair=$("fCair").value;
+
+/* No pesanan = ID. Satu no pesanan boleh punya banyak item (baris). Baris pertama id = no pesanan, baris berikutnya no pesanan#2, #3, ... */
+const nk=s=>String(s??"").trim().toLowerCase();
+function orderRows(c){const k=nk(c.noPesanan);return k?cards.filter(x=>nk(x.noPesanan)===k):[c]}
+function orderCair(c){return orderRows(c).reduce((s,x)=>s+nn(x.cair),0)}
+function dupInfo(no,own){
+ const k=nk(no);if(!k)return null;
+ const c=cards.find(x=>!own.has(x.id)&&nk(x.noPesanan)===k);if(c)return{same:true,nama:c.nama,tgl:c.tgl};
+ const r=trxRows.find(x=>x.sheet!==month&&nk(x.noPesanan)===k);if(r)return{same:false,nama:r.nama,tgl:r.tgl,sheet:r.sheet};
+ return null}
+function checkNo(){
+ const w=$("noWarn"),d=dupInfo($("fNo").value,new Set(origRows));
+ if(!d){w.hidden=true;return null}
+ w.hidden=false;
+ w.textContent=d.same?`No pesanan DUPLIKAT! Sudah dipakai order "${d.nama}" (${dmyFull(d.tgl)}). Untuk produk/finishing lain di pesanan yang sama, buka order itu lalu klik "+ Item".`:`Perhatian: no pesanan ini sudah ada di ${mLabel(d.sheet)} (order "${d.nama}").`;
+ return d}
+$("fNo").addEventListener("input",checkNo);
+
+const newItem=d=>({rowId:"",kartu:"",finishing:"",pcs:1,modal:"",jual:"",desain:d||"",variasi:"",tm:false,tj:false});
+function itemFromRow(r){
+ const p=find(r.kartu,r.finishing),n=+r.pcs||1,m=r.modal??"",j=r.jual??"";
+ return{rowId:r.id||"",kartu:r.kartu||"",finishing:ren(r.finishing||""),pcs:r.pcs||1,modal:m,jual:j,desain:r.desain||"",variasi:r.variasi||"",tm:m!==""&&(!p||+m!==p.hpp),tj:j!==""&&(!p||+j!==p.jual*n)}}
+function itemHTML(it,i){
+ const opts=(list,cur,ph)=>{const l=list.slice();if(cur&&!l.includes(cur))l.push(cur);return `<option value="">${ph}</option>`+l.map(o=>`<option${o===cur?" selected":""}>${esc(o)}</option>`).join("")};
+ return `<div class="item" data-i="${i}"><div class="fh"><b>Item ${i+1}</b>${fitems.length>1?`<button type="button" class="x" data-rm="${i}">Hapus item</button>`:""}</div>
+ <div class="g2"><div><label>Produk <i>*</i></label><select data-k="kartu">${opts(uniq(prices.map(p=>norm(p.variasi))),it.kartu,"Pilih Produk")}</select></div><div><label>Finishing <i>*</i></label><select data-k="finishing">${opts(finList(it.kartu||""),it.finishing,"Pilih finishing")}</select></div></div>
+ <div class="g3"><div><label>Pcs</label><input type="number" data-k="pcs" min="1" inputmode="numeric" value="${esc(it.pcs)}"></div><div><label>Modal satuan</label><input type="number" data-k="modal" inputmode="numeric" value="${esc(it.modal)}"></div><div><label>Jual Frog</label><input type="number" data-k="jual" inputmode="numeric" value="${esc(it.jual)}"></div></div>
+ <label>Desain <i>*</i></label><textarea data-k="desain" rows="2" placeholder="Deskripsi desain, nama custom, dll">${esc(it.desain)}</textarea>
+ <label>Variasi</label><input data-k="variasi" value="${esc(it.variasi)}">
+ <div class="n" data-sum style="margin-top:6px"></div></div>`}
+function drawItems(){$("items").innerHTML=fitems.map(itemHTML).join("");updateSum()}
+function updateSum(){
+ let tot=0;
+ fitems.forEach((it,i)=>{
+  const n=+it.pcs||1,m=(+it.modal||0)*n;tot+=m;
+  const box=$("items").querySelector(`.item[data-i="${i}"]`);if(!box)return;
+  const p0=find(it.kartu,it.finishing),p=p0&&p0.jual>0?p0:null;
+  box.querySelector("[data-sum]").innerHTML=(p?`Harga jual otomatis: <b>${rp(p.jual)}</b> / pcs · `:(p0?`<span style="color:#b33">Harga belum diisi di sheet, isi manual.</span> `:it.kartu&&it.finishing?`<span style="color:#b33">Harga tidak ditemukan, isi manual.</span> `:"Pilih produk dan finishing untuk harga otomatis. "))+`Modal item: <b>${rp(m)}</b>`});
+ const cair=$("fCair").value;
  $("fTotal").value=tot?rp(tot):"";$("fUntung").value=cair===""?"":rp(cair-tot);
- const warn=$("fStatus").value==="Selesai"&&cair==="";$("cairWarn").hidden=!warn;$("cairWarn").textContent="Status Selesai: isi nominal Cair (uang yang cair dari marketplace).";$("fCair").style.borderColor=warn?"#d55":"";
- $("sum").innerHTML=(p?`Harga jual otomatis: <b>${rp(p.jual)}</b> / pcs<br>`:(p0?`<span style="color:#b33">Harga produk ini belum diisi di tab "Produk Lain" pada spreadsheet. Isi Modal satuan dan Jual Frog manual.</span><br>`:$("fKartu").value&&$("fFin").value?`<span style="color:#b33">Harga kombinasi ini tidak ditemukan di daftar harga. Isi Modal satuan dan Jual Frog manual.</span><br>`:`Pilih produk dan finishing untuk mengisi harga otomatis.<br>`))+`Total modal: <b>${rp(tot)}</b> · Untung: <b>${cair===""?"-":rp(cair-tot)}</b> <span class="n">(Cair − Total modal)</span>`;
-}
+ const warn=$("fStatus").value==="Selesai"&&cair==="";$("cairWarn").hidden=!warn;$("cairWarn").textContent="Status Selesai: isi nominal Cair (uang yang cair dari marketplace untuk seluruh order ini).";$("fCair").style.borderColor=warn?"#d55":"";
+ $("sum").innerHTML=`${fitems.length} item · Total modal: <b>${rp(tot)}</b> · Untung: <b>${cair===""?"-":rp(cair-tot)}</b> <span class="n">(Cair − Total modal)</span>`}
+const auto=updateSum;
+function autoItem(i){
+ const it=fitems[i],box=$("items").querySelector(`.item[data-i="${i}"]`);if(!it||!box)return;
+ const p0=find(it.kartu,it.finishing),p=p0&&p0.jual>0?p0:null,n=+it.pcs||1;
+ if(p){if(!it.tm){it.modal=p.hpp||"";box.querySelector('[data-k="modal"]').value=it.modal}if(!it.tj){it.jual=p.jual*n;box.querySelector('[data-k="jual"]').value=it.jual}}
+ updateSum()}
+function itemEv(e){
+ const t=e.target,k=t.dataset&&t.dataset.k,box=t.closest&&t.closest(".item");if(!k||!box)return;
+ const i=+box.dataset.i,it=fitems[i];if(!it)return;const v=t.value;
+ if(k==="kartu"){it.kartu=v;it.tm=it.tj=false;const l=finList(v);if(!l.includes(it.finishing))it.finishing="";fill(box.querySelector('[data-k="finishing"]'),l,it.finishing,"Pilih finishing");autoItem(i)}
+ else if(k==="finishing"){it.finishing=v;it.tm=it.tj=false;autoItem(i)}
+ else if(k==="pcs"){it.pcs=v;it.tj=false;autoItem(i)}
+ else if(k==="modal"){it.modal=v;it.tm=true;updateSum()}
+ else if(k==="jual"){it.jual=v;it.tj=true;updateSum()}
+ else it[k]=v}
+$("items").addEventListener("input",itemEv);$("items").addEventListener("change",itemEv);
+$("items").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){fitems.splice(+b.dataset.rm,1);drawItems()}});
+$("addItem").onclick=()=>{fitems.push(newItem(fitems.length?fitems[fitems.length-1].desain:""));drawItems();const l=$("items").lastElementChild;l&&l.scrollIntoView({block:"nearest"})};
+
 function setThumb(s,b){thumb=s||"";bigImg=b||"";$("fTh").innerHTML=s?`<img src="${s}" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`:"Tanpa"}
-function openForm(id,st,pre){
- const ex=id&&cards.find(x=>x.id===id);editId=ex?id:null;const c=ex||pre||null;
- $("mTitle").textContent=ex?"Ubah order":pre?"Tambah varian lain (nama dan no pesanan sama)":"Order baru";$("mDel").style.display=ex?"":"none";
+function openForm(id,st,pre,dt,did,addItem){
+ const ex=id&&cards.find(x=>x.id===id);editId=ex?id:null;curDraft=did||"";formOpen=true;
+ const rows=ex?orderRows(ex):[];origRows=rows.map(r=>r.id);
+ const c=ex||pre||null;
+ $("mTitle").textContent=ex?(addItem?"Ubah order - tambah item":"Ubah order"):did?"Lanjutkan draft":"Order baru";$("mDel").style.display=ex?"":"none";
  const last=cards.reduce((m,x)=>Math.max(m,+x.frog||0),0);
- $("fTgl").value=c?c.tgl:defaultDate();$("fFrog").value=c?c.frog:(flt!==""&&flt!=="0"?flt:(last||""));
- $("fStatus").value=c?stOf(c):st||STATUS[0][0];$("fNama").value=c?c.nama:"";$("fDesain").value=c?c.desain:"";
- fill($("fKartu"),uniq(prices.map(p=>norm(p.variasi))),c?c.kartu:"","Pilih Produk");
- if(c&&c.kartu)fill($("fFin"),finList(c.kartu),ren(c.finishing||""),"Pilih finishing");else{$("fFin").innerHTML="";refreshFin()}
- $("fNo").value=c?c.noPesanan:"";$("fPlat").value=c?c.platform:"";$("fPcs").value=c?c.pcs||1:1;$("fVar").value=c?c.variasi:"";
- $("fModal").value=c?c.modal:"";$("fJual").value=c?c.jual:"";$("fCair").value=c?c.cair:"";$("fCat").value=c?c.catatan:"";
- setThumb(c?c.thumb:"","");bigNew=false;touched={};
- if(c){const p=find(c.kartu,c.finishing),n=+c.pcs||1;touched.modal=c.modal!==""&&(!p||+c.modal!==p.hpp);touched.jual=c.jual!==""&&(!p||+c.jual!==p.jual*n)}
- drawPlat();auto();openM($("mForm"));$("mForm").querySelector(".box").scrollTop=0;
+ $("fTgl").value=c?c.tgl:(dt||defaultDate());$("fFrog").value=c?(c.frog||""):(flt!==""&&flt!=="0"?flt:(last||""));
+ $("fStatus").value=c?stOf(c):st||STATUS[0][0];$("fNama").value=c?c.nama||"":"";
+ $("fNo").value=c?c.noPesanan||"":"";$("fPlat").value=c?c.platform||"":"";$("fCat").value=c?c.catatan||"":"";
+ $("fCair").value=ex?(rows.some(r=>r.cair!==""&&r.cair!=null)?rows.reduce((s,r)=>s+nn(r.cair),0):""):(c&&c.cair!=null?c.cair:"");
+ fitems=ex?rows.map(itemFromRow):(c?(c.items||[c]).map(i=>({...itemFromRow(i),rowId:""})):[newItem()]);
+ if(!fitems.length)fitems.push(newItem());
+ if(addItem)fitems.push(newItem(fitems[fitems.length-1].desain));
+ setThumb(c?c.thumb:"",did&&c?c.big:"");bigNew=!!(did&&c&&c.big);
+ drawPlat();drawItems();checkNo();formSnap=JSON.stringify(formData());openM($("mForm"));$("mForm").querySelector(".box").scrollTop=0;
+ if(addItem){const l=$("items").lastElementChild;l&&l.scrollIntoView({block:"center"})}
+ if(cfg.url&&!trxRows.length)loadTrx();
 }
-$("fKartu").onchange=()=>{touched={};refreshFin();auto()};
-$("fFin").onchange=()=>{touched={};auto()};
-$("fPcs").oninput=()=>{touched.jual=false;auto()};
-$("fModal").oninput=()=>{touched.modal=true;auto()};
-$("fJual").oninput=()=>{touched.jual=true;auto()};
 $("fCair").oninput=auto;$("fStatus").onchange=auto;
 const closeForm=()=>closeM();
-$("mCancel").onclick=closeForm;$("mForm").addEventListener("click",e=>{if(e.target.id==="mForm")closeForm()});
+function formData(){const nv=v=>v===""||v==null?"":+v;
+ return{tgl:$("fTgl").value,frog:+$("fFrog").value,nama:$("fNama").value.trim(),noPesanan:$("fNo").value.trim(),platform:$("fPlat").value.trim(),status:$("fStatus").value,catatan:$("fCat").value.trim(),cair:nv($("fCair").value),thumb,
+ items:fitems.map(i=>({rowId:i.rowId,kartu:i.kartu,finishing:i.finishing,pcs:+i.pcs||1,modal:nv(i.modal),jual:nv(i.jual),desain:String(i.desain||"").trim(),variasi:String(i.variasi||"").trim()}))}}
+const saveDrafts=()=>sv("fp-drafts",drafts);
+const hasContent=f=>!!(f.nama||f.noPesanan||f.platform||f.catatan||f.thumb||f.cair!==""||f.items.some(i=>i.kartu||i.finishing||i.desain||i.variasi));
+const dirty=()=>JSON.stringify(formData())!==formSnap;
+/* form tertutup tanpa disimpan (tidak sengaja): order baru dijadikan Draft di Belum Preview */
+function autoDraft(){
+ if(!formOpen)return;formOpen=false;
+ if(editId)return;
+ const f=formData(),old=curDraft;
+ if(!hasContent(f)){if(old){drafts=drafts.filter(x=>x.id!==old);saveDrafts();render()}curDraft="";return}
+ const d={...f,id:old||uid(),sheet:month,savedAt:Date.now()};
+ if(bigNew&&bigImg)d.big=bigImg;else if(old){const o=drafts.find(x=>x.id===old);if(o&&o.big&&f.thumb)d.big=o.big}
+ drafts=old?drafts.map(x=>x.id===old?d:x):[...drafts,d];curDraft="";saveDrafts();render();
+ toast("Disimpan sebagai Draft di status Belum Preview")}
+function openDraft(id){const d=drafts.find(x=>x.id===id);if(d)openForm(null,d.status||STATUS[0][0],d,null,id)}
+$("mCancel").onclick=()=>{formOpen=false;closeForm()};
+$("mForm").addEventListener("click",e=>{if(e.target.id!=="mForm")return;
+ if(editId&&dirty()&&!confirm("Perubahan belum disimpan. Tutup tanpa menyimpan?"))return;
+ if(editId)formOpen=false;else autoDraft();
+ closeForm()});
 $("mSave").onclick=()=>{
- const need=[["fTgl","TGL"],["fFrog","Frog ke -"],["fNama","Nama"],["fPlat","Platform"],["fDesain","Desain"],["fKartu","Produk"],["fFin","Finishing"]].filter(([i])=>!$(i).value.trim());
- if(need.length){toast("Lengkapi dulu: "+need.map(n=>n[1]).join(", "));const f=$(need[0][0]);f.type==="hidden"?$("plat").scrollIntoView({block:"center"}):f.focus();return}
- const nv=i=>$(i).value===""?"":+$(i).value;
- const d={tgl:$("fTgl").value,frog:+$("fFrog").value,nama:$("fNama").value.trim(),noPesanan:$("fNo").value.trim(),pcs:+$("fPcs").value||1,variasi:$("fVar").value.trim(),desain:$("fDesain").value.trim(),kartu:$("fKartu").value,finishing:$("fFin").value,catatan:$("fCat").value.trim(),modal:nv("fModal"),platform:$("fPlat").value.trim(),status:$("fStatus").value,jual:nv("fJual"),cair:nv("fCair"),thumb};
- if($("fStatus").value==="Selesai"&&$("fCair").value===""&&!confirm("Status Selesai tapi nominal Cair belum diisi.\n\nOK = simpan tanpa Cair\nBatal = kembali dan isi Cair")){$("fCair").scrollIntoView({block:"center"});$("fCair").focus();return}
- let c=editId&&cards.find(x=>x.id===editId);
- if(c)Object.assign(c,d);else{c={id:uid(),...d};cards.push(c)}
- const op={...c};if(bigNew&&thumb){op.big=bigImg;bigCache[c.id]=bigImg}
- render();closeForm();push({action:"upsert",card:op});
+ const d=formData(),miss=[];
+ if(!d.tgl)miss.push("TGL");if(!d.frog)miss.push("Frog ke -");if(!d.nama)miss.push("Nama");if(!d.noPesanan)miss.push("No pesanan");if(!d.platform)miss.push("Platform");
+ d.items.forEach((it,i)=>{const p="Item "+(i+1)+" ";if(!it.kartu)miss.push(p+"Produk");if(!it.finishing)miss.push(p+"Finishing");if(!it.desain)miss.push(p+"Desain")});
+ if(!d.items.length)miss.push("minimal 1 item");
+ if(miss.length){toast("Lengkapi dulu: "+miss.join(", "));if(!d.noPesanan){$("fNo").scrollIntoView({block:"center"});$("fNo").focus()}return}
+ const own=new Set(origRows),dup=dupInfo(d.noPesanan,own);
+ if(dup&&dup.same){checkNo();toast("No pesanan duplikat: sudah dipakai order "+dup.nama);$("fNo").scrollIntoView({block:"center"});$("fNo").focus();return}
+ if(dup&&!confirm(`No pesanan ini sudah ada di ${mLabel(dup.sheet)} (order "${dup.nama}").\n\nOK = tetap simpan\nBatal = kembali`))return;
+ if(d.status==="Selesai"&&d.cair===""&&!confirm("Status Selesai tapi nominal Cair belum diisi.\n\nOK = simpan tanpa Cair\nBatal = kembali dan isi Cair")){$("fCair").scrollIntoView({block:"center"});$("fCair").focus();return}
+ const no=d.noPesanan,idOk=id=>id===no||String(id).startsWith(no+"#");
+ const taken=new Set(cards.filter(x=>!own.has(x.id)).map(x=>x.id));
+ d.items.forEach(it=>{it.nid=(it.rowId&&idOk(it.rowId)&&!taken.has(it.rowId))?it.rowId:"";if(it.nid)taken.add(it.nid)});
+ d.items.forEach(it=>{if(!it.nid){let n=1,cand=no;while(taken.has(cand)){n++;cand=no+"#"+n}it.nid=cand;taken.add(cand)}});
+ const newIds=new Set(d.items.map(i=>i.nid)),removed=origRows.filter(x=>!newIds.has(x)),ops=[];
+ const newCards=d.items.map((it,i)=>{
+  const base=cards.find(x=>x.id===it.rowId)||{};
+  const c={...base,id:it.nid,tgl:d.tgl,frog:d.frog,platform:d.platform,noPesanan:no,nama:d.nama,status:d.status,catatan:d.catatan,pcs:it.pcs,kartu:it.kartu,finishing:it.finishing,variasi:it.variasi,desain:it.desain,modal:it.modal,jual:it.jual,cair:i===0?d.cair:""};
+  c.thumb=bigNew?d.thumb:(base.thumb??d.thumb);
+  const op={...c};
+  const bg=bigNew&&d.thumb?bigImg:(it.rowId&&it.rowId!==it.nid&&bigCache[it.rowId]?bigCache[it.rowId]:"");
+  if(bg){op.big=bg;bigCache[c.id]=bg}
+  ops.push(op);return c});
+ const pos=cards.findIndex(x=>own.has(x.id));
+ cards=cards.filter(x=>!own.has(x.id));cards.splice(pos<0?cards.length:pos,0,...newCards);
+ formOpen=false;if(curDraft){drafts=drafts.filter(x=>x.id!==curDraft);saveDrafts();curDraft=""}
+ render();closeForm();
+ removed.forEach(id=>push({action:"delete",id}));
+ ops.forEach(op=>push({action:"upsert",card:op}));
 };
-$("mDel").onclick=()=>{if(confirm("Hapus order ini juga dari sheet?")){cards=cards.filter(x=>x.id!==editId);render();closeForm();push({action:"delete",id:editId})}};
+$("mDel").onclick=()=>{const own=[...origRows];
+ if(confirm(`Hapus order ini${own.length>1?" ("+own.length+" item)":""} juga dari sheet?`)){cards=cards.filter(x=>!own.includes(x.id));formOpen=false;render();closeForm();own.forEach(id=>push({action:"delete",id}))}};
 $("fClr").onclick=()=>{setThumb("","");bigNew=true};
 function enc(im,max,lim){let k=Math.min(1,max/Math.max(im.width,im.height)),q=.8,out;
  for(let i=0;i<8;i++){const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);out=cv.toDataURL("image/jpeg",q);if(out.length<=lim)break;if(q>.5)q-=.1;else k*=.8}
@@ -496,17 +689,22 @@ function showDeck(sh,id){
 }
 
 /* ---- pengaturan & muat ulang ---- */
-$("bCfg").onclick=()=>{$("cUrl").value=cfg.url||"";$("cKey").value=cfg.key||"";openM($("mCfg"))};
+const DEF_URL="https://script.google.com/macros/s/AKfycbwF-FjGYOQMhzEbjQLLpcOdTjALfhVglO43XONgSbRRIc1e9tFn9RrScFGY1-gZ0OYt/exec";
+$("bCfg").onclick=()=>{$("cUrl").value=cfg.url||DEF_URL;$("cKey").value=cfg.key||"";openM($("mCfg"));setTimeout(()=>$("cKey").focus(),60)};
 $("cCancel").onclick=()=>closeM();
+$("cKey").addEventListener("keydown",e=>{if(e.key==="Enter")$("cSave").click()});
 $("cSave").onclick=()=>{const u=$("cUrl").value.trim();if(!/^https:\/\/script\.google\.com\//.test(u)){toast("URL harus dari script.google.com");return}cfg={url:u,key:$("cKey").value};sv("fp-cfg",cfg);closeM();sync()};
 $("bReload").onclick=()=>sync();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cfg.url&&!T)sync()});
-setInterval(()=>{if(cfg.url&&!document.hidden&&!T&&!document.querySelector(".modal.open"))sync()},90000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cfg.url&&!T&&!editRowId)sync()});
+setInterval(()=>{if(cfg.url&&!document.hidden&&!T&&!editRowId&&!document.querySelector(".modal.open"))sync()},90000);
 /* ---- tombol Kembali di HP menutup popup, bukan keluar halaman ---- */
 let hOpen=false;
 function openM(el){el.classList.add("open");if(!hOpen){history.pushState({fp:1},"");hOpen=true}}
 function closeM(){if(hOpen)history.back();else document.querySelectorAll(".modal.open").forEach(m=>m.classList.remove("open"))}
-window.addEventListener("popstate",()=>{hOpen=false;document.querySelectorAll(".modal.open").forEach(m=>m.classList.remove("open"))});
+window.addEventListener("popstate",()=>{hOpen=false;
+ if(formOpen&&editId&&dirty()){history.pushState({fp:1},"");hOpen=true;toast("Perubahan belum disimpan. Tekan Simpan atau Batal.");return}
+ if(formOpen)autoDraft();
+ document.querySelectorAll(".modal.open").forEach(m=>m.classList.remove("open"))});
 
 /* ---- database per bulan (sub sheet "MM YYYY") ---- */
 const MN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
