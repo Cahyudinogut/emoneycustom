@@ -103,7 +103,7 @@
   if (wfw) {
     var WT = [["Konsultasi Desain", "saya mau konsultasi desain."], ["Buat desain preview", "saya mau buat desain preview."], ["Bisa kita cek dulu filenya..", ""], ["Cetak ID Card bisa di Emoney ka ?", ""], ["Bisa lewat Offline agar lebih Murah ?", ""], ["Kamu udah makan belum ? \ud83d\ude42", ""], ["Saya share di sosmed hasilnya, bisa dapat potongan ?", ""], ["Saya Jual lagi bisa dapat harga Reseller ?", ""]];
     var STK = ["\ud83d\ude06", "\ud83e\udd70", "\ud83d\ude0e", "\ud83e\udd29", "\ud83d\ude1c", "\ud83e\udd17", "\ud83d\ude0d", "\ud83e\udd79", "\ud83d\ude3a", "\ud83d\udc38", "\ud83d\udc25", "\ud83d\udc3c", "\ud83e\udd8a", "\ud83d\udc30", "\ud83d\ude48", "\ud83e\uddf8", "\ud83d\udc7b", "\ud83e\udd2a"];
-    var wb = $("#wb"), pk = $("#pk"), bag = [], si = 0, WAN2 = "6281213322008";
+    var wb = $("#wb"), pk = $("#pk"), bag = [], si = 0, WAN2 = "628561361446";
     var shuf = function (a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
     STK = shuf(STK);
     var tick = function () {
@@ -125,7 +125,7 @@
   /* RealPict: feed video layar penuh, scroll ke bawah untuk video berikutnya */
   var rcs = $$(".rc[data-v]");
   if (rcs.length) {
-    var vo, cu = 0, mute = true, io, last, fbt, fbi = 0, WAN = "6281213322008";
+    var vo, cu = 0, mute = true, io, last, fbt, fbi = 0, WAN = "628561361446";
     var FBT = ["Suka dengan video ini chat ya", "Mau seperti ini hasilnya ? chat ya !", "Masih kurang puas ? chat saja.."], FBM = ["saya suka dengan video ini", "saya mau hasil seperti video ini", "saya masih belum puas dan mau tanya"];
     var waS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.400z"/></svg>';
     var cmd = function (f, fn, a) { try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: fn, args: a || [] }), "*"); } catch (e) {} };

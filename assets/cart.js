@@ -1,6 +1,6 @@
 /* Keranjang Frogress Shop (localStorage "ec_cart") + pesan WhatsApp */
 (function () {
-  var WA = "6281213322008", KEY = "ec_cart";
+  var WA = "628561361446", KEY = "ec_cart";
   function $(s, r) { return (r || document).querySelector(s); }
   function load() { try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} badge(); }
