@@ -318,3 +318,10 @@ body.feed .wfw,body.feed .bnv{display:none!important}
 .vfb.on{opacity:1;transform:none;pointer-events:auto}
 .sfg>div:last-child{grid-column:1/-1}
 @media(min-width:860px){.sfg>div:last-child{grid-column:auto}}
+/* sidebar artikel terbaru (blog) */
+.side .lst{list-style:none;padding:0;margin:0 0 20px}
+.side .lst li{padding:10px 0;border-bottom:1px solid var(--bd)}
+.side .lst li:first-child{padding-top:0}
+.side .lst a{display:block;font-weight:600;font-size:14px;line-height:1.4;color:var(--tx);text-decoration:none}
+.side .lst a:hover{color:var(--bt);text-decoration:underline}
+.side .lst small{display:block;color:var(--mu);font-size:12px;margin-top:2px}

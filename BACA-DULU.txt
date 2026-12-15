@@ -1,0 +1,4 @@
+PAKET AWAL EDITOR BLOG (upload sekali saja)
+Isi: penanda blog di index.html, sidebar "Artikel Terbaru" di semua artikel, CSS sidebar, dan blog-data.json (daftar artikel untuk editor).
+Cara: ekstrak, upload semua isinya ke GitHub (folder tetap: miniblog/ dan assets/), Commit.
+Setelah itu pakai editor-blog.html untuk artikel baru.
