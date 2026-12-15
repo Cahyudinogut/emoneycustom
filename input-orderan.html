@@ -193,6 +193,15 @@ body.noside #fbar{padding-right:40px}
 .pay{display:grid;grid-template-columns:1fr 150px 34px;gap:6px;margin-top:6px}
 .brand{gap:14px}.brand img{height:38px;max-width:180px;object-fit:contain}
 @media(max-width:900px),(hover:none) and (pointer:coarse){#side{position:static!important;max-height:none!important;overflow:visible!important}#side .sb{overflow:visible!important;max-height:none!important;flex:none!important}#side .tabs{border-radius:14px 14px 0 0}.pay{grid-template-columns:1fr 110px 34px}}
+.item{background:#d2eee0;border:2px solid #2f9e63;box-shadow:0 2px 0 #2f9e6350;padding:8px 12px 12px;margin-top:10px}
+.item .ith{background:#1f7a4a;border-color:#1f7a4a;color:#fff}.item .itsum{color:#e6f6ed}
+.item:nth-child(even){background:#dbe8fb;border-color:#4a86d8;box-shadow:0 2px 0 #4a86d850}.item:nth-child(even) .ith{background:#2c5fb3;border-color:#2c5fb3}
+.item input:not([readonly]),.item select,.item textarea{background:#fff}
+.item .n{color:#2d4a3a}
+.dcbox{background:#fff0c9;border:2px solid #e0a62b;border-radius:14px;padding:6px 12px 12px;margin-top:14px;box-shadow:0 2px 0 #e0a62b50}
+.dcbox .ivsec{color:#8a5a00;border-color:#e0a62b}
+.dcbox input:not([readonly]){background:#fff}.dcbox input[readonly]{background:#fff8e1!important}
+.dcbox .sum{background:#fff;border:1.5px solid #e0a62b;margin-top:10px}
 </style>
 </head>
 <body>
@@ -288,6 +297,7 @@ body.noside #fbar{padding-right:40px}
   <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="b alt" id="psNow" type="button">Sinkron sekarang</button><span class="n" id="psStat"></span></div>
  </details>
  <button class="b alt" id="cInvTpl" type="button" style="margin-top:12px;width:100%">Template invoice (logo, warna)…</button>
+ <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="b alt" id="cSetsNow" type="button">Simpan template &amp; label ke website</button><span class="n" id="setsStat">Template invoice, logo, dan label disimpan di database website.</span></div>
  <div class="foot"><span></span><span><button class="b alt" id="cCancel">Batal</button> <button class="b" id="cSave">Simpan &amp; sambungkan</button></span></div>
 </div></div>
 
@@ -318,7 +328,7 @@ body.noside #fbar{padding-right:40px}
  <label>Item pesanan <i>*</i> <span class="n">(satu no pesanan boleh banyak produk / finishing)</span></label>
  <div id="items"></div>
  <button type="button" class="b alt" id="addItem" style="margin-top:8px;width:100%">+ Tambah item (produk / finishing lain)</button>
- <div class="ivsec" style="margin-top:12px">Dana cair</div>
+ <div class="dcbox"><div class="ivsec" style="margin-top:6px">💰 Dana cair</div>
  <div class="g3">
   <div><label>Total modal (otomatis)</label><input id="fTotal" readonly style="background:#eef6f1"></div>
   <div><label>Diskon keseluruhan (%)</label><input id="fODisc" inputmode="decimal" placeholder="0" autocomplete="off"></div>
@@ -332,9 +342,9 @@ body.noside #fbar{padding-right:40px}
  <div class="n">Diskon keseluruhan berlaku untuk semua item pada satu customer / order.</div>
  <label>Tanggal cair <span class="n">(kosongkan jika dana masih perkiraan; wajib diisi untuk status Selesai)</span></label><input type="date" id="fTglCair">
  <div class="warn" id="cairWarn" hidden></div>
+ <div class="sum" id="sum"></div></div>
  <label>Thumbnail desain (Ctrl+V untuk tempel gambar)</label>
  <div class="prev"><div class="th" id="fTh">Tanpa</div><div style="flex:1"><input type="file" id="fFile" accept="image/*"><button class="b alt" id="fClr" style="margin-top:6px;padding:4px 10px">Hapus gambar</button></div></div>
- <div class="sum" id="sum"></div>
  <details><summary>Data tambahan (opsional)</summary>
   <label>Label / catatan</label><textarea id="fCat" rows="2"></textarea>
  </details>
@@ -396,7 +406,8 @@ async function sync(full){
    if(!month||!months.includes(month)){month=sh.current;sv("fp-month",month)}
    const[l,p]=await Promise.all([apiGet("list&sheet="+encodeURIComponent(month)),apiGet("prices")]);
    cards=applyTc(l.cards,month);if(!(psCfg.on&&psCfg.ok)){pricesRaw=p.prices;prices=expand(pricesRaw);sv("fp-prices",pricesRaw)}applyPrices(cards);sv("fp-cards:"+month,cards);drawMonths();render();pendingFocus="";if(!$("tabTrx").hidden)loadTrx();
-   try{const j=await apiGet("cust");if(Array.isArray(j.cust)){custs=j.cust;saveCust();if(!$("tabCust").hidden)drawCust()}}catch(e){}
+   try{const j=await apiGet("cust");if(Array.isArray(j.cust)){custs=j.cust.map(c=>({id:c.id||uid(),nama:c.nama,kontak:c.kontak||custJoin(c.tel||c.nomor,c.alamat)}));saveCust();if(!$("tabCust").hidden)drawCust()}}catch(e){}
+   pullSets();
   }
   setSync("ok");
  }catch(e){setSync("err",Q.length?`Gagal simpan (${Q.length} menunggu)`:"Gagal terhubung");toast("Sheet: "+e.message)}
@@ -424,7 +435,7 @@ function cardHTML(c){
  const tags=[c.platform,dmy(c.tgl),c.noPesanan?"#"+String(c.noPesanan).slice(-6):"",nn(c.cair)?"Cair "+rp(c.cair)+(c.tglCair?" · "+dmy(c.tglCair):""):"",c.noPesanan&&ocount[c.noPesanan]>1?ocount[c.noPesanan]+" item":""].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
  return `<div class="card" data-id="${c.id}" draggable="true"><button class="cm" data-a="cm" title="Minimize deck" aria-label="Minimize deck">−</button>${c.thumb?`<img class="th" src="${c.thumb}" alt="Lihat desain" draggable="false">`:`<div class="th">Tanpa</div>`}
  <div class="ct"><h3>${esc(c.nama)}</h3><div class="kv">${esc([c.kartu,ren(c.finishing||"")].filter(Boolean).join(" - "))}</div><div class="mod">${moneyLine(c)}</div><div class="meta">${esc(meta)}</div>${isOff(c)?custLine(c):""}<p class="ds">${esc(c.desain)}</p><div class="tags">${tags}${stOf(c)==="Selesai"&&(!orderCair(c)||!orderTgl(c))?'<span class="tag warnt">Cair / tgl cair belum diisi</span>':""}</div>
- <div class="act"><button data-a="prev" aria-label="Status sebelumnya">◀</button><button data-a="next" aria-label="Status berikutnya">▶</button><button data-a="edit">Ubah</button><button data-a="dup" title="Tambah item (produk/finishing lain) di no pesanan ini">+ Item</button>${isOff(c)?'<button data-a="inv" title="Buat invoice">Invoice</button><button data-a="lbl" title="Cetak label alamat">Label</button>':""}<button data-a="del" class="del">Hapus</button></div></div></div>`;
+ <div class="act"><button data-a="prev" aria-label="Status sebelumnya">◀</button><button data-a="next" aria-label="Status berikutnya">▶</button><button data-a="edit">Ubah</button><button data-a="dup" title="Tambah item (produk/finishing lain) di no pesanan ini">+ Item</button>${isOff(c)?'<button data-a="inv" title="Buat invoice">Invoice</button><button data-a="lbl" title="Cetak label alamat">Label</button>':""}<button data-a="del" class="del">Hapus</button><button data-a="copy" title="Salin data deck (Frog, platform, no pesanan, nama, produk, pcs, desain)">Copy</button></div></div></div>`;
 }
 const visDrafts=()=>drafts.filter(d=>d.sheet===month&&(flt===""||fk(d)===flt)&&match({...fi(d),...d}));
 const fi=x=>x.items&&x.items[0]?x.items[0]:x;
@@ -487,6 +498,20 @@ function frogSummary(){
  const{lines,skip}=frogData();
  return `<div class="fsum"><div class="fh"><b>Kartu-varian ${frogName(flt)}</b><button class="b" id="fCopy" style="padding:4px 14px">Salin</button></div>${lines.length?lines.map(l=>`<div>${esc(l)}</div>`).join(""):'<div class="n">Belum ada order.</div>'}${skip?`<div class="n" style="margin-top:4px">Tidak termasuk ${skip} order Cancel sistem.</div>`:""}</div>`
 }
+/* Teks salinan deck:
+   Frog 21
+   Platform - no pesanan
+   Nama - Produk - Finishing
+   pcs - Varian
+   Desain */
+function deckCopyText(c){
+ const fr=+c.frog?"Frog "+String(+c.frog).padStart(2,"0"):"Frog -",fin=ren(c.finishing||"");
+ return [fr,
+  [c.platform,c.noPesanan].filter(Boolean).join(" - "),
+  [c.nama,c.kartu,fin&&fin!=="None"?fin:""].filter(Boolean).join(" - "),
+  [(+c.pcs||1)+" pcs",c.variasi].filter(x=>String(x||"").trim()).join(" - "),
+  String(c.desain||"").trim()
+ ].filter(x=>String(x).trim()!=="").join("\n")}
 async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}toast("Disalin ke clipboard")}
 $("tabRekap").addEventListener("click",e=>{if(e.target.id==="fCopy"){const l=frogData().lines;copyText(frogName(flt)+"\n"+l.join("\n"))}});
 function prodList(){const m={};cards.forEach(c=>{const k=c.kartu||"(tanpa produk)";m[k]=(m[k]||0)+(+c.pcs||1)});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return e.length?e.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${String(v).padStart(2,"0")}</td></tr>`).join(""):'<tr><td colspan="2" class="n">Belum ada data</td></tr>'}
@@ -620,6 +645,7 @@ $("board").addEventListener("click",e=>{
  if(b.dataset.a==="inv")openInvoice(card.dataset.id);
  if(b.dataset.a==="lbl"){const c=cards.find(x=>x.id===card.dataset.id);if(c){const o=ordCustOf(c.noPesanan,c.nama);openAddrFor({nama:c.nama,tel:o.tel,alamat:o.alamat,ref:c.noPesanan,isi:itemsText(orderRows(c))})}}
  if(b.dataset.a==="edit")openForm(card.dataset.id);
+ if(b.dataset.a==="copy"){const c=cards.find(x=>x.id===card.dataset.id);if(c)copyText(deckCopyText(c));return}
  if(b.dataset.a==="dup")openForm(card.dataset.id,null,null,null,null,true);
  if(b.dataset.a==="del"){const c=cards.find(x=>x.id===card.dataset.id);if(c&&confirm(`Hapus order "${c.nama}" juga dari sheet?`)){cards=cards.filter(x=>x.id!==c.id);render();push({action:"delete",id:c.id})}}
  if(b.dataset.a==="prev"||b.dataset.a==="next"){const c=cards.find(x=>x.id===card.dataset.id),i=STATUS.findIndex(s=>s[0]===stOf(c))+(b.dataset.a==="next"?1:-1);if(STATUS[i])moveTo(c.id,STATUS[i][0])}
@@ -828,15 +854,19 @@ $("mSave").onclick=()=>{
  d.items.forEach(it=>{if(pcl(it.disc)>0)idiscMap[it.nid]=pcl(it.disc);else delete idiscMap[it.nid];manMap[it.nid]={m:it.tm?1:0,j:it.tj?1:0}});
  if(d.odisc>0)odiscMap[no]=d.odisc;else delete odiscMap[no];
  sv("fp-idisc",idiscMap);sv("fp-man",manMap);sv("fp-odisc",odiscMap);
- formOpen=false;if(curDraft){drafts=drafts.filter(x=>x.id!==curDraft);saveDrafts();curDraft=""}
- render();closeForm();
- custSet(d.nama);
- if(isOff({platform:d.platform})){const db=custDB(d.nama),same=ck(db.tel)===ck(d.tel)&&ck(db.alamat)===ck(d.alamat);
+ if(curDraft){drafts=drafts.filter(x=>x.id!==curDraft);saveDrafts();curDraft=""}
+ render();
+ if(isOff({platform:d.platform})){custSet(d.nama);
   if(!custFind(d.nama)||!(custFind(d.nama).kontak||"").trim()){if(d.tel||d.alamat)custSet(d.nama,custJoin(d.tel,d.alamat))}
   const db2=custDB(d.nama);if(ck(db2.tel)===ck(d.tel)&&ck(db2.alamat)===ck(d.alamat))delete ordCustMap[d.noPesanan];else ordCustMap[d.noPesanan]={nama:d.nama,tel:d.tel,alamat:d.alamat};
   sv("fp-ordcust",ordCustMap)}
  removed.forEach(id=>push({action:"delete",id}));
  ops.forEach(op=>push({action:"upsert",card:op}));
+ d.items.forEach((it,i)=>{if(fitems[i])fitems[i].rowId=it.nid});
+ editId=newCards[0].id;origRows=newCards.map(c=>c.id);bigNew=false;formOpen=true;
+ $("mTitle").textContent="Deck Order";$("mDel").style.display="";
+ formSnap=JSON.stringify(formData());checkNo();fpvSoon();
+ toast("Order tersimpan");
 };
 $("mDel").onclick=()=>{const own=[...origRows];
  if(confirm(`Hapus order ini${own.length>1?" ("+own.length+" item)":""} juga dari sheet?`)){cards=cards.filter(x=>!own.includes(x.id));formOpen=false;render();closeForm();own.forEach(id=>push({action:"delete",id}))}};
@@ -927,6 +957,7 @@ const ck=s=>String(s??"").trim().toLowerCase().replace(/\s+/g," ");
 const saveCust=()=>sv("fp-cust",custs);
 const custFind=n=>{const k=ck(n);return k?custs.find(c=>ck(c.nama)===k)||null:null};
 const ordCustMap=ld("fp-ordcust",{});
+const custOut=c=>{const x=adSplit(c.kontak);return{...c,tel:x.tel,nomor:x.tel,alamat:x.alamat}};
 const custJoin=(tel,al)=>[tel,al].map(x=>String(x||"").trim()).filter(Boolean).join("\n");
 const custDB=n=>{const c=custFind(n);return c?adSplit(c.kontak):{tel:"",alamat:""}};
 function ordCustOf(no,nama){const o=no&&ordCustMap[no];if(o&&ck(o.nama)===ck(nama))return{tel:o.tel||"",alamat:o.alamat||"",ov:true};return{...custDB(nama),ov:false}}
@@ -940,7 +971,7 @@ function custSet(nama,kontak){
  const kt=kontak==null?"":String(kontak).trim();let c=custFind(n),ch=false;
  if(!c){c={id:uid(),nama:n,kontak:kt};custs.push(c);ch=true}
  else if(kt&&kt!==c.kontak){c.kontak=kt;ch=true}
- if(!ch)return;saveCust();push({action:"upsertCust",cust:c});if(!$("tabCust").hidden)drawCust()}
+ if(!ch)return;saveCust();push({action:"upsertCust",cust:custOut(c)});if(!$("tabCust").hidden)drawCust()}
 function sgDraw(inp,box){
  const q=ck(inp.value),rk=c=>ck(c.nama).startsWith(q)?0:1;
  const l=custPool().filter(c=>!q||ck(c.nama).includes(q)||ck(c.kontak).includes(q)).sort((a,b)=>a.src-b.src||rk(a)-rk(b)||a.nama.localeCompare(b.nama,"id")).slice(0,8);
@@ -974,8 +1005,8 @@ $("tabCust").addEventListener("click",e=>{
  if(b.id==="cfS"){
   const n=$("cfN").value.trim(),k=custJoin($("cfT").value,$("cfK").value);if(!n){toast("Isi nama customer");return}
   const dup=custFind(n);
-  if(custS.id){const c=custs.find(x=>x.id===custS.id);if(!c)return;if(dup&&dup.id!==c.id){toast("Nama itu sudah ada di database");return}c.nama=n;c.kontak=k;saveCust();push({action:"upsertCust",cust:c})}
-  else{if(dup){toast("Customer sudah ada");return}const c={id:uid(),nama:n,kontak:k};custs.push(c);saveCust();push({action:"upsertCust",cust:c})}
+  if(custS.id){const c=custs.find(x=>x.id===custS.id);if(!c)return;if(dup&&dup.id!==c.id){toast("Nama itu sudah ada di database");return}c.nama=n;c.kontak=k;saveCust();push({action:"upsertCust",cust:custOut(c)})}
+  else{if(dup){toast("Customer sudah ada");return}const c={id:uid(),nama:n,kontak:k};custs.push(c);saveCust();push({action:"upsertCust",cust:custOut(c)})}
   custS.open=false;custS.id="";drawCust();return}
  if(b.dataset.cd){const c=custs.find(x=>x.id===b.dataset.cd);if(c&&confirm(`Hapus customer "${c.nama}" dari database?`)){custs=custs.filter(x=>x.id!==c.id);saveCust();push({action:"delCust",id:c.id});drawCust()}return}
 });
@@ -1204,7 +1235,7 @@ const ADR_CSS=`
 #adPaper{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 2px 14px #0003}`;document.head.appendChild(st)}
 let addrS=Object.assign({nama:"",tel:"",alamat:"",ref:"",eks:"",isi:"",note:"",fromN:"",fromT:""},ld("fp-addr",{}));
 const adIds={nama:"adNama",tel:"adTel",alamat:"adAlamat",ref:"adRef",eks:"adEks",isi:"adIsi",note:"adNote",fromN:"adFromN",fromT:"adFromT"};
-function adSplit(k){const t=String(k||"");const m=t.match(/(?:\+?62|0)[\d\s.\-]{7,16}\d/);if(!m)return{tel:"",alamat:t.trim()};
+function adSplit(k){const t=String(k||"");const ln=t.split("\n");if(ln.length>1&&/^[\d+\s().\-]{6,}$/.test(ln[0].trim()))return{tel:ln[0].trim(),alamat:ln.slice(1).join("\n").trim()};const m=t.match(/(?:\+?62|0)[\d\s.\-]{7,16}\d/);if(!m)return{tel:"",alamat:t.trim()};
  return{tel:m[0].replace(/\s+/g," ").trim(),alamat:(t.slice(0,m.index)+" "+t.slice(m.index+m[0].length)).replace(/^[\s,;:\-\/|]+|[\s,;:\-\/|]+$/g,"").replace(/[ \t]*\n[ \t]*/g,"\n").trim()}}
 function adModel(){const g=k=>String(addrS[k]||"").trim();return{nama:g("nama"),tel:g("tel"),alamat:g("alamat"),ref:g("ref"),eks:g("eks"),isi:g("isi"),note:g("note"),fromN:g("fromN")||shop.name||"Frogress Shop",fromT:g("fromT")||shop.contact||"",qr:addrS.qr||""}}
 function adHTML(m){const e=esc,L=m.alamat.length,U=L+(m.ref?60:0)+((m.eks||m.isi)?60:0)+(m.note?45:0)+(m.fromT?m.fromT.split("\n").length*15:0);
@@ -1328,6 +1359,29 @@ const fontsReady=d=>Promise.race([d.fonts?d.fonts.ready:Promise.resolve(),new Pr
 const POP_LINK=`<link rel="stylesheet" href="${POPPINS_URL}">`;
 
 if(applyPrices(cards)){sv("fp-cards:"+month,cards);render()}
+/* ---- template invoice, logo & label tersimpan di database website (Apps Script) ---- */
+const setsObj=()=>({shop,tpl,addr:{fromN:addrS.fromN||"",fromT:addrS.fromT||"",qr:addrS.qr||""}});
+let setsLast=JSON.stringify(setsObj()),setsDirty=false,setsBusy=false,setsTs=ld("fp-setts",0);
+function setsStat(t,bad){const e=$("setsStat");if(e){e.textContent=t;e.style.color=bad?"#b33":"#2c7a4b"}}
+function applySets(o){if(!o)return;
+ if(o.shop)shop=Object.assign({name:"Frogress Shop",contact:"",bank:"",foot:"Terima kasih sudah berbelanja!"},o.shop);
+ if(o.tpl)tpl=Object.assign({logo:"",color:"#3f9c68",title:"INVOICE",showLogo:true,showStamp:true,showDesc:true,terms:"",designFee:""},o.tpl);
+ if(o.addr){addrS.fromN=o.addr.fromN||"";addrS.fromT=o.addr.fromT||"";addrS.qr=o.addr.qr||""}
+ sv("fp-shop",shop);sv("fp-tpl",tpl);sv("fp-addr",addrS);setsLast=JSON.stringify(setsObj());
+ try{if($("mInv").classList.contains("open"))drawInv();if($("mAddr").classList.contains("open")){drawQrPrev();drawAddr()}}catch(_){}}
+async function pullSets(){if(!cfg.url)return;
+ try{const j=await apiGet("settings"),s=j&&j.settings;
+  if(s&&s.data){if((+s.ts||0)>setsTs&&!setsDirty){applySets(s.data);setsTs=+s.ts;sv("fp-setts",setsTs);setsStat("Template & label dimuat dari database website")}else if(!setsDirty)setsStat("Template & label tersinkron dengan database website")}
+  else setsDirty=true}
+ catch(e){setsStat("Database website belum mendukung penyimpanan template: "+(e&&e.message||e)+". Perbarui Apps Script (lihat file Tambahan-AppsScript.gs).",true)}}
+async function pushSets(){if(!cfg.url||setsBusy||!setsDirty)return;setsBusy=true;const ts=Date.now(),snap=JSON.stringify(setsObj());
+ try{await api({action:"saveSettings",ts,data:setsObj()});if(JSON.stringify(setsObj())===snap)setsDirty=false;setsTs=ts;sv("fp-setts",ts);setsStat("Tersimpan di database website · "+new Date().toLocaleTimeString("id-ID"));toast("Template & label tersimpan di website")}
+ catch(e){setsStat("Belum tersimpan di website: "+(e&&e.message||e),true)}finally{setsBusy=false}}
+let setsRetry=0;
+setInterval(()=>{const cur=JSON.stringify(setsObj());if(cur!==setsLast){setsLast=cur;setsDirty=true;setsRetry=0}
+ if(setsDirty&&!document.hidden&&Date.now()>=setsRetry){setsRetry=Date.now()+30000;pushSets()}},2500);
+$("cSetsNow").onclick=async()=>{setsDirty=true;setsRetry=0;await pushSets();pullSets()};
+
 /* ---- preview invoice di form order (khusus Offline) ---- */
 let fpvT=0;
 const fpvSoon=()=>{clearTimeout(fpvT);fpvT=setTimeout(drawFormPreview,60)};
