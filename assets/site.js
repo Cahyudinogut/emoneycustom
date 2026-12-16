@@ -178,4 +178,50 @@
     var hm = /#v=([\w-]{11})/.exec(location.hash);
     if (hm) { var ix = rcs.findIndex(function (a) { return a.getAttribute("data-v") == hm[1]; }); if (ix > -1) setTimeout(function () { open(ix); }, 200); }
   }
+
+  /* galeri produk: geser ala Instagram, animasi petunjuk, zoom mouse */
+  var pg = $(".pg");
+  if (pg && pg.children.length) {
+    var imgs = [].slice.call(pg.querySelectorAll("img")), n = imgs.length, gal = document.createElement("div"), cur2 = 0, userMoved = false;
+    gal.className = "gal"; pg.parentNode.insertBefore(gal, pg); gal.appendChild(pg);
+    imgs.forEach(function (im) { var s = document.createElement("div"); s.className = "gs"; pg.insertBefore(s, im); s.appendChild(im); });
+    var slides = $$(".gs", pg);
+    if (n > 1) {
+      var ch = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+      var pb = document.createElement("button"), nb = document.createElement("button"), ct = document.createElement("span"), dd = document.createElement("div");
+      pb.type = nb.type = "button"; pb.className = "gn p"; nb.className = "gn n"; pb.setAttribute("aria-label", "Foto sebelumnya"); nb.setAttribute("aria-label", "Foto berikutnya");
+      pb.innerHTML = ch("M15 5l-7 7 7 7"); nb.innerHTML = ch("M9 5l7 7-7 7"); ct.className = "gc"; ct.setAttribute("aria-live", "polite"); dd.className = "gd"; dd.setAttribute("aria-hidden", "true");
+      for (var q2 = 0; q2 < n; q2++) dd.appendChild(document.createElement("i"));
+      gal.appendChild(pb); gal.appendChild(nb); gal.appendChild(ct); gal.appendChild(dd);
+      var upd2 = function () {
+        cur2 = Math.max(0, Math.min(n - 1, Math.round(pg.scrollLeft / pg.clientWidth)));
+        ct.textContent = (cur2 + 1) + "/" + n; pb.hidden = cur2 == 0; nb.hidden = cur2 == n - 1;
+        [].forEach.call(dd.children, function (d, i) { d.className = i == cur2 ? "on" : ""; });
+      };
+      var to = function (i, smooth) { pg.scrollTo({ left: i * pg.clientWidth, behavior: smooth === false ? "auto" : "smooth" }); };
+      pb.onclick = function () { userMoved = true; to(cur2 - 1); }; nb.onclick = function () { userMoved = true; to(cur2 + 1); };
+      pg.addEventListener("scroll", upd2, { passive: true });
+      pg.tabIndex = 0; pg.setAttribute("aria-label", "Galeri foto produk, geser untuk melihat foto lain");
+      pg.addEventListener("keydown", function (e) { if (e.key == "ArrowRight") { e.preventDefault(); to(cur2 + 1); } else if (e.key == "ArrowLeft") { e.preventDefault(); to(cur2 - 1); } });
+      ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (ev) { pg.addEventListener(ev, function () { userMoved = true; }, { passive: true }); });
+      window.addEventListener("resize", function () { to(cur2, false); upd2(); });
+      upd2();
+      /* animasi petunjuk: geser ke foto 2 lalu kembali ke foto 1 (sekali tiap halaman dibuka) */
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setTimeout(function () {
+          if (userMoved) return; to(1);
+          setTimeout(function () { if (userMoved) return; to(0); }, 1100);
+        }, 900);
+      }
+    } else { var o = $(".gc", gal); }
+    /* zoom mouse (desktop) */
+    if (window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
+      slides.forEach(function (s) {
+        var im = $("img", s);
+        s.addEventListener("mouseenter", function () { s.classList.add("z"); });
+        s.addEventListener("mouseleave", function () { s.classList.remove("z"); im.style.transformOrigin = "50% 50%"; });
+        s.addEventListener("mousemove", function (e) { var r = s.getBoundingClientRect(); im.style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + "% " + ((e.clientY - r.top) / r.height * 100) + "%"; });
+      });
+    }
+  }
 })();
