@@ -214,6 +214,93 @@
         }, 900);
       }
     } else { var o = $(".gc", gal); }
+
+    /* lightbox: klik foto -> terbuka layar penuh dengan animasi, miring 3D, geser */
+    (function () {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches, lb, fl, card, cimg, gl, bg, ctr, thumbs = [], idx = 0, busy = false, lastF = null;
+      function ico(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
+      function src(i) { var im = $("img", slides[i]); return im.currentSrc || im.src; }
+      function fit(w, h) { var m = innerWidth < 700, s = Math.min(innerWidth * (m ? .94 : .78) / w, innerHeight * (m ? .62 : .76) / h); return { w: Math.round(w * s), h: Math.round(h * s) }; }
+      function setSize(im) { var d = fit(im.naturalWidth || 1, im.naturalHeight || 1); card.style.width = d.w + "px"; card.style.height = d.h + "px"; }
+      function ui() {
+        ctr.textContent = (idx + 1) + "/" + n;
+        thumbs.forEach(function (t, k) { t.className = k == idx ? "on" : ""; t.setAttribute("aria-current", k == idx ? "true" : "false"); });
+        $(".lb-p", lb).hidden = idx == 0; $(".lb-nx", lb).hidden = idx == n - 1;
+      }
+      function show(i, dir) {
+        if (busy || i < 0 || i >= n || i == idx) return; busy = true;
+        var im = new Image(); im.src = src(i);
+        var go = function () {
+          var finish = function (a) {
+            if (a) a.cancel(); setSize(im); cimg.src = im.src; idx = i; ui();
+            if (!reduce) fl.animate([{ opacity: 0, transform: "translateX(" + dir * 70 + "px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" });
+            busy = false;
+          };
+          if (reduce) return finish();
+          var a = fl.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(" + (-dir * 70) + "px)" }], { duration: 160, easing: "ease-in", fill: "forwards" });
+          a.onfinish = function () { finish(a); };
+        };
+        if (im.complete) go(); else { im.onload = im.onerror = go; }
+      }
+      function open(i) {
+        var thumb = $("img", slides[i]); if (lb) return;
+        lastF = document.activeElement; idx = i;
+        lb = document.createElement("div"); lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Foto produk diperbesar");
+        lb.innerHTML = '<div class="lb-bg"></div><button type="button" class="lb-x" aria-label="Tutup">' + ico("M6 6l12 12M18 6L6 18") + '</button><span class="lb-ct" aria-live="polite"></span>' +
+          '<button type="button" class="lb-n lb-p" aria-label="Foto sebelumnya">' + ico("M15 5l-7 7 7 7") + '</button><button type="button" class="lb-n lb-nx" aria-label="Foto berikutnya">' + ico("M9 5l7 7-7 7") + '</button>' +
+          '<div class="lb-st"><div class="lb-fl"><div class="lb-card"><img alt=""><i class="lb-gl"></i></div></div></div><div class="lb-th"></div>';
+        document.body.appendChild(lb);
+        fl = $(".lb-fl", lb); card = $(".lb-card", lb); cimg = $("img", card); gl = $(".lb-gl", lb); bg = $(".lb-bg", lb); ctr = $(".lb-ct", lb);
+        cimg.alt = thumb.alt || "Foto produk"; cimg.src = src(i); setSize(thumb);
+        var th = $(".lb-th", lb);
+        if (n < 2) { th.hidden = true; $(".lb-p", lb).hidden = $(".lb-nx", lb).hidden = true; ctr.hidden = true; }
+        else for (var k = 0; k < n; k++) (function (k) { var b = document.createElement("button"), im = document.createElement("img"); b.type = "button"; b.setAttribute("aria-label", "Foto " + (k + 1)); im.src = src(k); im.alt = ""; b.appendChild(im); b.onclick = function () { show(k, k > idx ? 1 : -1); }; th.appendChild(b); thumbs.push(b); })(k);
+        if (n > 1) ui();
+        document.documentElement.classList.add("lb-open");
+        $(".lb-x", lb).focus({ preventScroll: true });
+        if (!reduce) {
+          var tr = thumb.getBoundingClientRect(), fr = fl.getBoundingClientRect(), s = tr.width / fr.width;
+          fl.animate([{ transform: "translate(" + (tr.left + tr.width / 2 - fr.left - fr.width / 2) + "px," + (tr.top + tr.height / 2 - fr.top - fr.height / 2) + "px) scale(" + s + ")" }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.2,.85,.2,1)" });
+          bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
+          [].forEach.call(lb.querySelectorAll(".lb-x,.lb-ct,.lb-n,.lb-th"), function (e, q) { e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 260 + q * 40, easing: "ease-out", fill: "backwards" }); });
+        }
+        $(".lb-p", lb).onclick = function () { show(idx - 1, -1); }; $(".lb-nx", lb).onclick = function () { show(idx + 1, 1); };
+        $(".lb-x", lb).onclick = close;
+        var st = $(".lb-st", lb), x0 = null, moved = 0;
+        st.addEventListener("pointerdown", function (e) { x0 = e.clientX; moved = 0; });
+        st.addEventListener("pointerup", function (e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; moved = Math.abs(dx); if (dx < -50) show(idx + 1, 1); else if (dx > 50) show(idx - 1, -1); else if (moved < 6 && !card.contains(e.target)) close(); });
+        st.addEventListener("pointercancel", function () { x0 = null; });
+        bg.onclick = close;
+        st.addEventListener("pointermove", function (e) {
+          if (e.pointerType == "touch" || reduce) return;
+          var r = card.getBoundingClientRect(), px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+          card.style.transform = "perspective(900px) rotateY(" + ((px - .5) * 18) + "deg) rotateX(" + ((.5 - py) * 18) + "deg) scale(1.02)";
+          gl.style.background = "radial-gradient(circle at " + px * 100 + "% " + py * 100 + "%, rgba(255,255,255,.42), rgba(255,255,255,0) 55%)"; gl.style.opacity = 1;
+        });
+        st.addEventListener("pointerleave", function () { card.style.transform = ""; gl.style.opacity = 0; });
+        document.addEventListener("keydown", key);
+      }
+      function key(e) {
+        if (!lb) return;
+        if (e.key == "Escape") close();
+        else if (e.key == "ArrowRight") show(idx + 1, 1);
+        else if (e.key == "ArrowLeft") show(idx - 1, -1);
+        else if (e.key == "Tab") { var f = [].filter.call(lb.querySelectorAll("button"), function (b) { return !b.hidden && b.offsetParent; }); if (!f.length) return; var a = f.indexOf(document.activeElement); if (e.shiftKey && a <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a == f.length - 1) { e.preventDefault(); f[0].focus(); } }
+      }
+      function close() {
+        if (!lb || lb.closing) return; lb.closing = true;
+        var l = lb, done = function () { l.remove(); lb = null; thumbs = []; busy = false; document.documentElement.classList.remove("lb-open"); document.removeEventListener("keydown", key); if (lastF && lastF.focus) lastF.focus({ preventScroll: true }); };
+        if (reduce) return done();
+        pg.scrollTo({ left: idx * pg.clientWidth, behavior: "auto" });
+        var thumb = $("img", slides[idx]), tr = thumb.getBoundingClientRect(), fr = fl.getBoundingClientRect(), s = tr.width / fr.width;
+        card.style.transform = ""; gl.style.opacity = 0;
+        var a = fl.animate([{ transform: "none" }, { transform: "translate(" + (tr.left + tr.width / 2 - fr.left - fr.width / 2) + "px," + (tr.top + tr.height / 2 - fr.top - fr.height / 2) + "px) scale(" + s + ")" }], { duration: 360, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
+        bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, fill: "forwards" });
+        [].forEach.call(l.querySelectorAll(".lb-x,.lb-ct,.lb-n,.lb-th"), function (e) { e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }); });
+        a.onfinish = done;
+      }
+      slides.forEach(function (s, i) { s.addEventListener("click", function () { open(i); }); });
+    })();
     /* zoom mouse (desktop) */
     if (window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
       slides.forEach(function (s) {
