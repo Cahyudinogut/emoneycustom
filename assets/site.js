@@ -217,10 +217,12 @@
 
     /* lightbox: klik foto -> terbuka layar penuh dengan animasi, miring 3D, geser */
     (function () {
-      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches, lb, fl, card, cimg, gl, bg, ctr, thumbs = [], idx = 0, busy = false, lastF = null;
+      var zoom = { s: 1, x: 0, y: 0 }, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches, lb, fl, card, cimg, gl, bg, ctr, thumbs = [], idx = 0, busy = false, lastF = null;
       function ico(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
       function src(i) { var im = $("img", slides[i]); return im.currentSrc || im.src; }
       function fit(w, h) { var m = innerWidth < 700, s = Math.min(innerWidth * (m ? .94 : .78) / w, innerHeight * (m ? .62 : .76) / h); return { w: Math.round(w * s), h: Math.round(h * s) }; }
+      function applyZ(smooth) { if (!cimg) return; cimg.style.transition = smooth && !reduce ? "transform .25s ease" : "none"; cimg.style.transform = "translate(" + zoom.x + "px," + zoom.y + "px) scale(" + zoom.s + ")"; card.style.cursor = zoom.s > 1 ? "grab" : ""; }
+      function resetZ(smooth) { zoom.s = 1; zoom.x = 0; zoom.y = 0; applyZ(smooth); }
       function setSize(im) { var d = fit(im.naturalWidth || 1, im.naturalHeight || 1); card.style.width = d.w + "px"; card.style.height = d.h + "px"; }
       function ui() {
         ctr.textContent = (idx + 1) + "/" + n;
@@ -232,7 +234,7 @@
         var im = new Image(); im.src = src(i);
         var go = function () {
           var finish = function (a) {
-            if (a) a.cancel(); setSize(im); cimg.src = im.src; idx = i; ui();
+            if (a) a.cancel(); resetZ(); setSize(im); cimg.src = im.src; idx = i; ui();
             if (!reduce) fl.animate([{ opacity: 0, transform: "translateX(" + dir * 70 + "px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" });
             busy = false;
           };
@@ -244,7 +246,7 @@
       }
       function open(i) {
         var thumb = $("img", slides[i]); if (lb) return;
-        lastF = document.activeElement; idx = i;
+        lastF = document.activeElement; idx = i; zoom = { s: 1, x: 0, y: 0 }; if (pg._tip) pg._tip.classList.remove("on");
         lb = document.createElement("div"); lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Foto produk diperbesar");
         lb.innerHTML = '<div class="lb-bg"></div><button type="button" class="lb-x" aria-label="Tutup">' + ico("M6 6l12 12M18 6L6 18") + '</button><span class="lb-ct" aria-live="polite"></span>' +
           '<button type="button" class="lb-n lb-p" aria-label="Foto sebelumnya">' + ico("M15 5l-7 7 7 7") + '</button><button type="button" class="lb-n lb-nx" aria-label="Foto berikutnya">' + ico("M9 5l7 7-7 7") + '</button>' +
@@ -266,10 +268,37 @@
         }
         $(".lb-p", lb).onclick = function () { show(idx - 1, -1); }; $(".lb-nx", lb).onclick = function () { show(idx + 1, 1); };
         $(".lb-x", lb).onclick = close;
-        var st = $(".lb-st", lb), x0 = null, moved = 0;
-        st.addEventListener("pointerdown", function (e) { x0 = e.clientX; moved = 0; });
-        st.addEventListener("pointerup", function (e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; moved = Math.abs(dx); if (dx < -50) show(idx + 1, 1); else if (dx > 50) show(idx - 1, -1); else if (moved < 6 && !card.contains(e.target)) close(); });
-        st.addEventListener("pointercancel", function () { x0 = null; });
+        var st = $(".lb-st", lb), ptr = {}, np = 0, x0 = null, pin0 = null, lastTap = 0, lx = 0, ly = 0;
+        function clampZ(sm) { var w = card.clientWidth, h = card.clientHeight; zoom.s = Math.max(1, Math.min(4, zoom.s)); zoom.x = Math.min(0, Math.max(w * (1 - zoom.s), zoom.x)); zoom.y = Math.min(0, Math.max(h * (1 - zoom.s), zoom.y)); applyZ(sm); }
+        function dist() { var k = Object.keys(ptr); return Math.hypot(ptr[k[0]].x - ptr[k[1]].x, ptr[k[0]].y - ptr[k[1]].y) || 1; }
+        function mid() { var k = Object.keys(ptr); return { x: (ptr[k[0]].x + ptr[k[1]].x) / 2, y: (ptr[k[0]].y + ptr[k[1]].y) / 2 }; }
+        st.addEventListener("pointerdown", function (e) {
+          ptr[e.pointerId] = { x: e.clientX, y: e.clientY }; np++; try { st.setPointerCapture(e.pointerId); } catch (_) {}
+          if (np == 2) { var r = card.getBoundingClientRect(), m = mid(); pin0 = { d: dist(), s: zoom.s, px: (m.x - r.left - zoom.x) / zoom.s, py: (m.y - r.top - zoom.y) / zoom.s }; x0 = null; }
+          else if (np == 1) { x0 = e.clientX; lx = e.clientX; ly = e.clientY; }
+        });
+        st.addEventListener("pointermove", function (e) {
+          if (!ptr[e.pointerId]) return;
+          var pv = ptr[e.pointerId]; ptr[e.pointerId] = { x: e.clientX, y: e.clientY };
+          if (np == 2 && pin0) { var r = card.getBoundingClientRect(), m = mid(); zoom.s = Math.max(1, Math.min(4, pin0.s * dist() / pin0.d)); zoom.x = m.x - r.left - pin0.px * zoom.s; zoom.y = m.y - r.top - pin0.py * zoom.s; clampZ(); }
+          else if (np == 1 && zoom.s > 1) { zoom.x += e.clientX - pv.x; zoom.y += e.clientY - pv.y; clampZ(); }
+        });
+        st.addEventListener("pointerup", function (e) {
+          if (!ptr[e.pointerId]) return; delete ptr[e.pointerId]; np = Math.max(0, np - 1);
+          if (pin0 && np < 2) { pin0 = null; if (zoom.s < 1.05) resetZ(true); x0 = null; return; }
+          if (x0 === null) return; var dx = e.clientX - x0; x0 = null;
+          if (zoom.s > 1) return;
+          if (dx < -50) show(idx + 1, 1); else if (dx > 50) show(idx - 1, -1);
+          else if (Math.abs(dx) < 6 && Math.abs(e.clientY - ly) < 6) {
+            var cr = card.getBoundingClientRect();
+            if (e.clientX >= cr.left && e.clientX <= cr.right && e.clientY >= cr.top && e.clientY <= cr.bottom) {
+              var t = Date.now();
+              if (t - lastTap < 320 && e.pointerType != "mouse") { var r = card.getBoundingClientRect(); zoom.s = 2.6; zoom.x = -(e.clientX - r.left) * 1.6; zoom.y = -(e.clientY - r.top) * 1.6; clampZ(true); lastTap = 0; } else lastTap = t;
+            } else close();
+          }
+        });
+        st.addEventListener("pointercancel", function (e) { delete ptr[e.pointerId]; np = Math.max(0, np - 1); x0 = null; pin0 = null; });
+        st.addEventListener("dblclick", function (e) { if (e.pointerType === "mouse" || !("ontouchstart" in window)) { if (zoom.s > 1) resetZ(true); } });
         bg.onclick = close;
         st.addEventListener("pointermove", function (e) {
           if (e.pointerType == "touch" || reduce) return;
@@ -293,7 +322,7 @@
         if (reduce) return done();
         pg.scrollTo({ left: idx * pg.clientWidth, behavior: "auto" });
         var thumb = $("img", slides[idx]), tr = thumb.getBoundingClientRect(), fr = fl.getBoundingClientRect(), s = tr.width / fr.width;
-        card.style.transform = ""; gl.style.opacity = 0;
+        card.style.transform = ""; gl.style.opacity = 0; resetZ();
         var a = fl.animate([{ transform: "none" }, { transform: "translate(" + (tr.left + tr.width / 2 - fr.left - fr.width / 2) + "px," + (tr.top + tr.height / 2 - fr.top - fr.height / 2) + "px) scale(" + s + ")" }], { duration: 360, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
         bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, fill: "forwards" });
         [].forEach.call(l.querySelectorAll(".lb-x,.lb-ct,.lb-n,.lb-th"), function (e) { e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }); });
@@ -301,13 +330,16 @@
       }
       slides.forEach(function (s, i) { s.addEventListener("click", function () { open(i); }); });
     })();
-    /* zoom mouse (desktop) */
+    /* petunjuk klik saat mouse di atas foto (desktop): tanpa zoom */
     if (window.matchMedia("(hover:hover) and (pointer:fine)").matches) {
+      var tip = document.createElement("div"); tip.className = "gtip"; tip.setAttribute("aria-hidden", "true");
+      tip.innerHTML = '<span class="gtip-i"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg><b>Klik untuk perbesar</b></span>';
+      document.body.appendChild(tip); pg._tip = tip;
       slides.forEach(function (s) {
-        var im = $("img", s);
-        s.addEventListener("mouseenter", function () { s.classList.add("z"); });
-        s.addEventListener("mouseleave", function () { s.classList.remove("z"); im.style.transformOrigin = "50% 50%"; });
-        s.addEventListener("mousemove", function (e) { var r = s.getBoundingClientRect(); im.style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + "% " + ((e.clientY - r.top) / r.height * 100) + "%"; });
+        s.addEventListener("mouseenter", function (e) { tip.style.transform = "translate(" + (e.clientX + 16) + "px," + (e.clientY + 18) + "px)"; tip.classList.add("on"); });
+        s.addEventListener("mouseleave", function () { tip.classList.remove("on"); });
+        s.addEventListener("mousemove", function (e) { tip.style.transform = "translate(" + (e.clientX + 16) + "px," + (e.clientY + 18) + "px)"; });
+        s.addEventListener("click", function () { tip.classList.remove("on"); });
       });
     }
   }
