@@ -1,0 +1,6 @@
+5 produk BTS Arirang V.2 (Konser Kit, Paket Lanyard+Card Holder, Card Holder, Lanyard, Tali Strap HP).
+Upload semua isi zip ini ke GitHub dengan struktur folder tetap (folder produk/, images/, assets/), lalu Commit.
+
+Catatan: index.html dan sitemap.xml di zip ini dibuat dari repo kamu per 16 Des 2026.
+Kalau setelah tanggal itu kamu membuat artikel blog baru lewat editor, kirim dulu zip repo terbaru
+supaya artikel itu tidak tertimpa.
