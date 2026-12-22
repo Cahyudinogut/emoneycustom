@@ -1,0 +1,15 @@
+PAKET MEMBER AREA + MINIBLOG BARU
+
+Upload SEMUA isi zip ini ke GitHub dengan struktur folder tetap, lalu Commit.
+
+Login member area: buka emoneycustom.biz.id/member.html
+(username dan password sesuai yang kamu tentukan)
+
+Isi:
+- member.html           login + menu 4 alat
+- input-orderan.html, tulis-blog.html, editor-produk.html, editor-halaman.html (baru)
+- assets/site.css       desain Miniblog baru (timpa file lama)
+- miniblog.html, index.html (bagian Miniblog), miniblog/*.html, blog-data.json, sitemap.xml
+- images/blog/*-sampul.webp   sampul 5 artikel lama
+
+Catatan: kunci login bekerja di browser, hanya menahan pengunjung biasa.
