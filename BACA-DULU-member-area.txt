@@ -6,8 +6,9 @@ Login member area: buka emoneycustom.biz.id/member.html
 (username dan password sesuai yang kamu tentukan)
 
 Isi:
-- member.html           login + menu 4 alat
+- member.html           login + menu 5 alat
 - input-orderan.html, tulis-blog.html, editor-produk.html, editor-halaman.html (baru)
+- watermark.html        watermark foto otomatis (baru)
 - assets/site.css       desain Miniblog baru (timpa file lama)
 - miniblog.html, index.html (bagian Miniblog), miniblog/*.html, blog-data.json, sitemap.xml
 - images/blog/*-sampul.webp   sampul 5 artikel lama
