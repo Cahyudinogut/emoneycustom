@@ -1,0 +1,20 @@
+EDITOR DESAIN PRODUK (Frogress Studio) - alat ke-5 Member Area
+
+UPLOAD
+1. Ekstrak zip ini, upload 2 file ke GitHub (folder utama repo), lalu Commit:
+   - editor-desain.html  (baru)
+   - member.html         (menu sekarang punya 5 alat)
+2. Tunggu 1-2 menit, buka member.html, masuk, lalu pilih "Editor Desain Produk" (atau tekan angka 5).
+
+ALAT DI KIRI ATAS KANVAS (huruf = pintasan keyboard)
+V Pindah/Transform   H Geser kanvas (atau tahan Spasi)   M Seleksi kotak   O Seleksi elips
+L Lasso   W Tongkat ajaib   E Penghapus transparan   R Putar 3D (khusus tab Cover Etalase)
+
+PINTASAN LAIN
+Delete = hapus area seleksi jadi transparan   Ctrl+A pilih semua   Ctrl+D batal pilih
+Ctrl+Shift+I balik seleksi   Ctrl+J salin seleksi ke layer   Ctrl+X potong ke layer
+[ ] ubah ukuran penghapus   Shift+seleksi = tambah   Alt+seleksi = kurangi
+
+CATATAN
+- Proyek tersimpan otomatis di browser (per perangkat). Pakai "Simpan proyek" untuk cadangan file.
+- Halaman ini hanya dikunci oleh login di browser. Jangan simpan data rahasia di dalamnya.
