@@ -127,7 +127,7 @@ body.in-dash .dash{display:grid}body.in-dash .center{display:none}
    <div class="ln"><i>3</i><span></span></div>
    <div class="ln"><i>4</i><span><span class="k">const</span> <span class="f">akses</span> <span class="v">=</span> <span class="v">{</span></span></div>
    <div class="ln"><i>5</i><span>  <span class="v">tools:</span> <span class="v">[</span><span class="s">"orderan"</span><span class="v">,</span> <span class="s">"blog"</span><span class="v">,</span></span></div>
-   <div class="ln"><i>6</i><span>          <span class="s">"produk"</span><span class="v">,</span> <span class="s">"halaman"</span><span class="v">,</span> <span class="s">"desain"</span><span class="v">],</span></span></div>
+   <div class="ln"><i>6</i><span>          <span class="s">"produk"</span><span class="v">,</span> <span class="s">"halaman"</span><span class="v">,</span> <span class="s">"desain"</span><span class="v">,</span> <span class="s">"watermark"</span><span class="v">],</span></span></div>
    <div class="ln"><i>7</i><span>  <span class="v">status:</span> <span class="s">"terkunci"</span><span class="v">,</span></span></div>
    <div class="ln"><i>8</i><span>  <span class="v">butuh:</span> <span class="v">[</span><span class="s">"username"</span><span class="v">,</span> <span class="s">"password"</span><span class="v">]</span></span></div>
    <div class="ln"><i>9</i><span><span class="v">};</span></span></div>
@@ -151,7 +151,7 @@ body.in-dash .dash{display:grid}body.in-dash .center{display:none}
  <div class="main">
   <div class="crumbs">frogress-shop <span class="c">/</span> <b>member-area</b></div>
   <h1 class="hello">Halo, <em>Admin</em>. Mau kerja apa hari ini?<span class="cur"></span></h1>
-  <p class="lead">Pilih alat di bawah. Atau tekan angka <b>1</b> sampai <b>5</b> di keyboard.</p>
+  <p class="lead">Pilih alat di bawah. Atau tekan angka <b>1</b> sampai <b>6</b> di keyboard.</p>
   <div class="grid" id="tools"></div>
   <div class="warn"><b>Catatan keamanan:</b> kunci masuk ini bekerja di browser, jadi hanya menahan pengunjung biasa. File editor tetap ada di repo GitHub. Jangan simpan data rahasia di dalamnya.</div>
  </div>
@@ -167,7 +167,8 @@ var TOOLS=[
  {f:"tulis-blog.html",t:"Editor Blog",d:"Tulis dan terbitkan artikel Miniblog, lengkap dengan sampul. Hasilnya ZIP siap upload.",c:"blog",alt:1},
  {f:"editor-produk.html",t:"Editor Produk",d:"Tambah, ubah, atau hapus produk. Kategori, beranda, dan pencarian ikut diperbarui.",c:"produk",alt:0},
  {f:"editor-halaman.html",t:"Editor Halaman",d:"Atur banner, hero, promo, dan FAQ di halaman depan, termasuk urutan dan gambarnya.",c:"halaman",alt:1},
- {f:"editor-desain.html",t:"Editor Desain Produk",d:"Desain kartu dan cover etalase seperti editor foto: pindah, skala, putar, seleksi, hapus transparan, kartu 3D, lalu export.",c:"desain",alt:0}];
+ {f:"editor-desain.html",t:"Editor Desain Produk",d:"Desain kartu dan cover etalase seperti editor foto: pindah, skala, putar, seleksi, hapus transparan, kartu 3D, lalu export.",c:"desain",alt:0},
+ {f:"watermark.html",t:"Watermark Foto",d:"Tempel logo Frogress ke foto produk (satu atau banyak), lalu unduh HD.",c:"watermark",alt:1}];
 function $(s){return document.querySelector(s)}
 /* sha-256 */
 function sha(s){
