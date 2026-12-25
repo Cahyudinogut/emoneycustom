@@ -29,5 +29,5 @@
 - [ID Card PVC](https://emoneycustom.biz.id/kategori/id-card-pvc/), [Tumbler](https://emoneycustom.biz.id/kategori/tumbler-custom/), [Card Holder](https://emoneycustom.biz.id/kategori/card-holder/), [Sticker](https://emoneycustom.biz.id/kategori/sticker-custom/), [Spanduk](https://emoneycustom.biz.id/kategori/spanduk/), [Merchandise](https://emoneycustom.biz.id/kategori/merchandise-custom/), [Jasa Desain](https://emoneycustom.biz.id/kategori/jasa-desain/)
 - [Cara Pemesanan](https://emoneycustom.biz.id/cara-pemesanan/), [FAQ](https://emoneycustom.biz.id/faq/), [Tentang Kami](https://emoneycustom.biz.id/tentang-kami/), [Hubungi Kami](https://emoneycustom.biz.id/hubungi-kami/)
 - [Blog](https://emoneycustom.biz.id/blog/): panduan e-money custom, finishing, kartu PVC, menyiapkan desain
-- Setiap produk punya halaman sendiri di https://emoneycustom.biz.id/produk/nama-produk/ (48 produk)
+- Setiap produk punya halaman sendiri di https://emoneycustom.biz.id/produk/nama-produk/ (49 produk)
 - Daftar lengkap: [sitemap.xml](https://emoneycustom.biz.id/sitemap.xml)
